@@ -312,7 +312,7 @@ footer {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+  container-type: inline-size;
   padding: 0 8px 4px 14px;
 }
 
@@ -320,7 +320,6 @@ footer {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 2px;
   min-width: 0;
   color: var(--muted);
   font-size: 12px;
@@ -362,6 +361,17 @@ footer {
 
 .progress progress::-moz-progress-bar {
   background: var(--green);
+}
+
+/* The numbers tell more than the bar when there is no space for both. */
+@container (max-width: 230px) {
+  .progress {
+    margin-right: 0;
+  }
+
+  .progress progress {
+    display: none;
+  }
 }
 
 .panel-hint {
