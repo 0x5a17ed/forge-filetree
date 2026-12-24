@@ -340,14 +340,27 @@ describe('sidebar', () => {
     await sidebar.waitFor('docked sidebar', async () => (await sidebar.pageMargin()) === '280px');
   });
 
+  it('only shows full names while the visitor wants them', async () => {
+    await sidebar.open('/dev/demo/src/branch/main/src/components');
+    await sidebar.toggleSetting('fullNamesOnHover');
+    for (const path of [LONG_FOLDER_PATH, LONG_FILE_PATH]) {
+      await sidebar.pointAt(path, '.row-label');
+      await driver.sleep(300);
+      expect(await sidebar.has('.full-name')).toBe(false);
+    }
+
+    await sidebar.toggleSetting('fullNamesOnHover');
+    // Not the last name again. Firefox reports nothing if the pointer already is at its target.
+    await sidebar.pointAt(LONG_FOLDER_PATH, '.row-label');
+    await sidebar.waitFor('full name', () => sidebar.has('.full-name'));
+  });
+
   it('applies settings at once and remembers them', async () => {
     await sidebar.open('/dev/demo');
     await sidebar.waitForRow('README.md');
     expect(await sidebar.has('.row img')).toBe(true);
 
-    await sidebar.clickButton('Settings');
-    await (await sidebar.find('input[name="colouredIcons"]')).click();
-    await sidebar.clickButton('Close settings');
+    await sidebar.toggleSetting('colouredIcons');
     await sidebar.waitForRow('README.md');
     expect(await sidebar.has('.row img')).toBe(false);
 

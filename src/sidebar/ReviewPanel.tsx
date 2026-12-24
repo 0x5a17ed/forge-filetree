@@ -167,6 +167,7 @@ export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
             terms={tree.terms()}
             isColoured={props.preferences.colouredIcons}
             isLight={props.isLight}
+            showsFullNames={props.preferences.fullNamesOnHover}
             initialScroll={tree.initialScroll}
             isExpanded={tree.isExpanded}
             onToggle={tree.toggle}

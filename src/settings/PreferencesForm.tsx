@@ -20,6 +20,11 @@ const PREFERENCE_TEXTS: readonly PreferenceText[] = [
     hint: 'Show folders that only contain one folder as a single row.',
   },
   {
+    name: 'fullNamesOnHover',
+    title: 'Full names on hover',
+    hint: 'Extend long names past the edge of the sidebar.',
+  },
+  {
     name: 'openOnHover',
     title: 'Open on hover',
     hint: 'Slide out when the pointer touches the edge button.',

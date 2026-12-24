@@ -38,6 +38,8 @@ export interface TreeViewProps {
   readonly terms: FilterTerms;
   readonly isColoured: boolean;
   readonly isLight: boolean;
+  /** Shows a name that does not fit in full while the visitor points at it. */
+  readonly showsFullNames: boolean;
   readonly initialScroll?: number | undefined;
   readonly isExpanded: (directory: DirectoryNode) => boolean;
   readonly onToggle: (directory: DirectoryNode) => void;
@@ -287,7 +289,7 @@ export function TreeView(props: TreeViewProps): JSX.Element {
           </div>
         </div>
       </div>
-      <Show when={cutRow()}>
+      <Show when={props.showsFullNames && cutRow()}>
         {(row) => (
           <FullName
             name={row().node.label}

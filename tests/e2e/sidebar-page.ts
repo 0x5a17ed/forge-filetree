@@ -1,5 +1,6 @@
 import { By, type WebDriver, type WebElement } from 'selenium-webdriver';
 
+import type { Preferences } from '../../src/settings/preferences.ts';
 import { PASSWORD } from './forge.ts';
 
 const WAIT_TIMEOUT_MS = 10_000;
@@ -114,6 +115,12 @@ export class SidebarPage {
   async clickButton(label: string): Promise<void> {
     await this.waitFor(`button ${label}`, () => this.has(`button[aria-label='${label}']`));
     await (await this.find(`button[aria-label='${label}']`)).click();
+  }
+
+  async toggleSetting(name: keyof Preferences): Promise<void> {
+    await this.clickButton('Settings');
+    await (await this.find(`input[name='${name}']`)).click();
+    await this.clickButton('Close settings');
   }
 
   /** The space that the page leaves for the sidebar. */

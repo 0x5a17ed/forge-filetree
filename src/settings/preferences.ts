@@ -8,6 +8,8 @@ export interface Preferences {
   readonly colouredIcons: boolean;
   /** Shows a chain of directories without other contents as a single row. */
   readonly mergeDirectories: boolean;
+  /** Extends a name that does not fit across the edge of the sidebar while the pointer is on it. */
+  readonly fullNamesOnHover: boolean;
   /** Opens an unpinned sidebar when the pointer touches the edge button. */
   readonly openOnHover: boolean;
   /** Shows the sidebar on pages without code too, for example on issues and releases. */
@@ -19,6 +21,7 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Preferences = {
   colouredIcons: true,
   mergeDirectories: true,
+  fullNamesOnHover: true,
   openOnHover: true,
   showOnAllPages: true,
   replaceDiffTree: true,
