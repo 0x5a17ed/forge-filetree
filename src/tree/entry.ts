@@ -7,3 +7,7 @@ export interface TreeEntry {
   /** Where a submodule points to. */
   readonly link?: string;
 }
+
+const isFile = ({ kind }: TreeEntry): boolean => kind === 'file' || kind === 'symlink';
+
+export const countFiles = (entries: readonly TreeEntry[]): number => entries.filter(isFile).length;

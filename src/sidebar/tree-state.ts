@@ -2,7 +2,7 @@ import { type Accessor, batch, createMemo, createSignal } from 'solid-js';
 
 import { ancestorPaths, type RepoPath } from '../forge/paths';
 import { listDirectories } from '../tree/directories';
-import type { TreeEntry } from '../tree/entry';
+import { countFiles, type TreeEntry } from '../tree/entry';
 import { createExpansion, expandAll, isExpanded, toggleExpansion } from '../tree/expansion';
 import { filterEntries, type FilterTerms, findFirstFile, parseFilter } from '../tree/filter';
 import { buildTree, type DirectoryNode, type TreeNode } from '../tree/node';
@@ -24,6 +24,10 @@ export interface TreeState {
   readonly filter: Accessor<string>;
   readonly setFilter: (text: string) => void;
   readonly isFiltered: Accessor<boolean>;
+  /** The number of files that match the filter. Without a filter, these are all files. */
+  readonly matchCount: Accessor<number>;
+  /** The number of files, no matter whether the filter hides them. */
+  readonly fileCount: Accessor<number>;
   readonly findFirstFile: () => TreeNode | undefined;
   readonly isExpanded: (directory: DirectoryNode) => boolean;
   readonly toggle: (directory: DirectoryNode) => void;
@@ -50,10 +54,9 @@ export function createTreeState(options: TreeStateOptions): TreeState {
 
   const terms = createMemo(() => parseFilter(filter()));
   const isFiltered = (): boolean => terms().length > 0;
+  const matches = createMemo(() => filterEntries(options.entries(), terms()));
   const nodes = createMemo(() =>
-    buildTree(filterEntries(options.entries(), terms()), {
-      mergeDirectories: options.mergeDirectories(),
-    }),
+    buildTree(matches(), { mergeDirectories: options.mergeDirectories() }),
   );
   const directories = createMemo(() => listDirectories(options.entries()));
   const isNodeExpanded = (directory: DirectoryNode): boolean =>
@@ -83,6 +86,8 @@ export function createTreeState(options: TreeStateOptions): TreeState {
       });
     },
     isFiltered,
+    matchCount: createMemo(() => countFiles(matches())),
+    fileCount: createMemo(() => countFiles(options.entries())),
     findFirstFile: () => findFirstFile(nodes()),
     isExpanded: isNodeExpanded,
     toggle: (directory) => {

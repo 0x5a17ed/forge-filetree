@@ -54,6 +54,13 @@ describe('createTreeState', () => {
     expect(listPaths(tree)).toContain('vendor/lib/d.go');
   });
 
+  it('counts all files and the ones that match the filter', () => {
+    const { tree } = createTree({ isOpenByDefault: false });
+    expect([tree.matchCount(), tree.fileCount()]).toEqual([3, 3]);
+    tree.setFilter('src');
+    expect([tree.matchCount(), tree.fileCount()]).toEqual([2, 3]);
+  });
+
   it('forgets what the visitor closes in a filtered tree', () => {
     const { tree } = createTree({ isOpenByDefault: false });
     tree.setFilter('b.ts');

@@ -83,7 +83,7 @@ Your browser stores the settings and the width of the sidebar. The state of the 
 
 ## Known limits
 
-- Forgejo leaves vendored files, such as the contents of `vendor` and `dist`, out of its list of files. The tree shows them, but the filter only finds them after you have opened their folder.
+- Forgejo leaves vendored files, such as the contents of `vendor` and `dist`, out of its list of files. The tree shows them, but the filter and the number of files only include them after you have opened their folder.
 - Some forges withhold the list of files, for example to keep crawlers out. The tree then loads each folder when you open it, and the filter only finds files in those folders. The sidebar tells you when this is the case.
 - You cannot expand all folders at once in repositories with more than 500 folders, or when the forge withholds the list of files. The forge has to deliver a page for each open folder that comes into view.
 - Forgejo 15 only names the changed files that the page has loaded. The sidebar shows a number such as `5+` and offers to load more.

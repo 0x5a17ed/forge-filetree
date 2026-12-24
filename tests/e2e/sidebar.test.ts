@@ -102,6 +102,16 @@ describe('browsing', () => {
     await sidebar.waitFor('file page', async () => (await sidebar.path()).endsWith('/row.tsx'));
   });
 
+  it('counts the files', async () => {
+    await sidebar.open('/dev/demo');
+    await sidebar.waitFor('number of files', async () =>
+      /^\d+ files$/.test(await sidebar.text('.toolbar-status')),
+    );
+    const total = await sidebar.text('.toolbar-status');
+    await (await sidebar.find('.filter-input')).sendKeys('many/');
+    expect(await sidebar.text('.toolbar-status')).toBe(`12 of ${total}`);
+  });
+
   it('opens and closes all folders at once', async () => {
     await sidebar.open('/dev/demo');
     await sidebar.waitForRow('README.md');
@@ -230,6 +240,8 @@ describe('browsing a forge that withholds the list of files', () => {
     expect((await restricted.rows()).map(({ path }) => path)).toEqual(paths);
     const button = await restricted.find("button[aria-label='Expand all folders']");
     expect(await button.getAttribute('title')).toContain('only lists the folders that you open');
+    // The forge does not tell how many files there are.
+    expect(await restricted.text('.toolbar-status')).toBe('');
   });
 
   it('shows the way to the current file', async () => {

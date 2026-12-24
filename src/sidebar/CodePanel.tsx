@@ -7,6 +7,7 @@ import { type RepositoryLink, sourceLink } from '../forge/repository';
 import type { Preferences } from '../settings/preferences';
 import type { TreeNode } from '../tree/node';
 import type { TreeRow } from '../tree/rows';
+import { describeTreeSize } from './file-count';
 import { FilterBar } from './FilterBar';
 import { FailureNotice, LoadingNotice, Notice } from './Notice';
 import { createRepositoryTree } from './repository-tree';
@@ -62,6 +63,10 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
     if (link) location.assign(link);
   };
 
+  /** Whether the list of files has arrived. The number of files would be misleading without it. */
+  const isListed = (): boolean =>
+    !contents.isLoading() && !contents.isPartial() && !contents.failure();
+
   const findExpandObstacle = (): string | undefined => {
     // The filter works with what is known already and causes no requests.
     if (tree.isFiltered()) return undefined;
@@ -84,7 +89,11 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
   return (
     <div class="panel">
       <FilterBar tree={tree} onSubmit={openFirstMatch} />
-      <TreeToolbar tree={tree} expandObstacle={findExpandObstacle()} />
+      <TreeToolbar tree={tree} expandObstacle={findExpandObstacle()}>
+        <Show when={isListed()}>
+          <span class="toolbar-text">{describeTreeSize(tree)}</span>
+        </Show>
+      </TreeToolbar>
       <Switch
         fallback={
           <TreeView
