@@ -112,6 +112,21 @@ describe('browsing', () => {
     expect(await sidebar.text('.toolbar-status')).toBe(`12 of ${total}`);
   });
 
+  it('stays in place when the visitor opens a folder', async () => {
+    const window = driver.manage().window();
+    const size = await window.getRect();
+    // Low enough for the open folder to push the current file out of sight.
+    await window.setRect({ width: size.width, height: 600 });
+    await sidebar.open('/dev/demo/src/branch/main/README.md');
+    await sidebar.waitForRow('README.md', (row) => row.isCurrent);
+    const { top } = await sidebar.edges(".row[data-path='many']");
+    await sidebar.clickRow('many');
+    await sidebar.waitForRow('many/file1.py');
+    await driver.sleep(300);
+    expect((await sidebar.edges(".row[data-path='many']")).top).toBe(top);
+    await window.setRect(size);
+  });
+
   it('opens and closes all folders at once', async () => {
     await sidebar.open('/dev/demo');
     await sidebar.waitForRow('README.md');

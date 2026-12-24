@@ -149,20 +149,33 @@ export function TreeView(props: TreeViewProps): JSX.Element {
       ? -1
       : props.rows.findIndex((row) => !isPlaceholder(row) && row.path === props.currentPath),
   );
-  // Follows the page, but leaves the visitor alone when the tree changes for other reasons.
+  const isLaidOut = createMemo(() => height() > 0);
+  // Whether the tree still has to move to the current file, which may not be in the list yet.
+  const [isFollowing, setIsFollowing] = createSignal(false);
   createEffect(
-    on([() => props.currentPath, () => currentIndex() !== -1, () => height() > 0], () => {
-      if (currentIndex() !== -1 && height() > 0) scrollToRow(currentIndex());
-    }),
+    on([() => props.currentPath, () => props.terms, isLaidOut], () => setIsFollowing(true)),
   );
+  // Moves only once. The position of the file also changes with every folder that opens above it,
+  // and the visitor should not lose sight of that folder.
+  createEffect(() => {
+    if (!isFollowing() || !isLaidOut() || currentIndex() === -1) return;
+    setIsFollowing(false);
+    scrollToRow(currentIndex());
+  });
   createEffect(() => props.onRowsShown?.(shownRows()));
+
+  const toggle = (directory: DirectoryNode): void => {
+    // The visitor looks at this directory now, even if the current file turns up in it.
+    setIsFollowing(false);
+    props.onToggle(directory);
+  };
 
   const handleClick = (node: TreeNode, event: MouseEvent): void => {
     setActiveKey(rowKey(node));
     if (!isPlainClick(event)) return;
     if (node.kind === 'directory') {
       event.preventDefault();
-      props.onToggle(node);
+      toggle(node);
     } else if (props.onOpen) {
       event.preventDefault();
       props.onOpen(node);
@@ -181,7 +194,7 @@ export function TreeView(props: TreeViewProps): JSX.Element {
     const isOpen = row.kind === 'directory' && props.isExpanded(row);
     if (direction === 'out' && !isOpen) activate(findParentIndex(index));
     else if (direction === 'in' && isOpen) activate(index + 1);
-    else if (row.kind === 'directory') props.onToggle(row);
+    else if (row.kind === 'directory') toggle(row);
   };
 
   const pressEnter = (index: number): void => {
