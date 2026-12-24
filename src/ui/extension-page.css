@@ -1,0 +1,76 @@
+/* Colours for the pages of the extension itself. They use the same names as the sidebar. */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#fff, #171e26);
+  --surface: light-dark(#fafafa, #1d262f);
+  --text: light-dark(#27272a, #d2e0f0);
+  --muted: light-dark(#66666e, #93a2b4);
+  --border: light-dark(#e4e4e7, #37424d);
+  --hover: light-dark(#f1f1f3, #28323c);
+  --accent: light-dark(#c2410c, #fb923c);
+  --on-accent: light-dark(#fff, #1c1210);
+  --track: light-dark(#a1a1aa, #566473);
+  --red: light-dark(#c81e1e, #f87171);
+
+  background: var(--background);
+  color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* Has to be here because Chrome gives the body of extension pages a smaller font. */
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+.button {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.button.primary:hover {
+  filter: brightness(1.08);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

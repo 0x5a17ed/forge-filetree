@@ -1,0 +1,19 @@
+body {
+  width: 300px;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.popup h1 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.popup .button {
+  width: 100%;
+}
