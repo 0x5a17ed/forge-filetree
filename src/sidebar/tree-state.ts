@@ -36,7 +36,7 @@ export interface TreeState {
   readonly expandAll: () => void;
   readonly collapseAll: () => void;
   /** Opens the directories that lead to a path, including the path itself if it is one. */
-  readonly reveal: (path: RepoPath, options: { readonly isDirectory: boolean }) => void;
+  readonly reveal: (path: RepoPath) => void;
   readonly initialScroll: number | undefined;
   readonly saveScroll: (scroll: number) => void;
 }
@@ -105,11 +105,11 @@ export function createTreeState(options: TreeStateOptions): TreeState {
     collapseAll: () => {
       updateExpansion(() => createExpansion(false));
     },
-    reveal: (path, { isDirectory }) => {
-      const directories = [...ancestorPaths(path), ...(isDirectory ? [path] : [])];
+    reveal: (path) => {
+      // Nobody asks whether a file is open, so there is no need to tell files apart here.
       writeExpansion(
         id,
-        setExpansion((previous) => expandAll(previous, directories)),
+        setExpansion((previous) => expandAll(previous, [...ancestorPaths(path), path])),
       );
     },
     initialScroll: readTreeScroll(id),

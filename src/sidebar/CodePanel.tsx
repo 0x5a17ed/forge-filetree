@@ -27,8 +27,10 @@ export interface CodePanelProps {
   readonly commit: CommitId;
   /** The file or directory that the page shows. */
   readonly currentPath: RepoPath;
-  /** The contents of the current path, if it is a directory. */
+  /** The contents of the current path, if the page shows a directory. */
   readonly listing?: DirectoryListing | undefined;
+  /** Whether the browser has read the page. It can still bring a listing before that. */
+  readonly isPageRead: boolean;
   readonly preferences: Preferences;
   readonly isLight: boolean;
 }
@@ -37,8 +39,13 @@ export interface CodePanelProps {
 export function CodePanel(props: CodePanelProps): JSX.Element {
   // Each page shows a single commit. A different one always arrives with a new page.
   // eslint-disable-next-line solid/reactivity
-  const { repository, commit, currentPath, listing } = props;
-  const contents = createRepositoryTree({ repository, commit, ...(listing ? { listing } : {}) });
+  const { repository, commit, currentPath } = props;
+  const contents = createRepositoryTree({
+    repository,
+    commit,
+    pageListing: () => props.listing,
+    isPageRead: () => props.isPageRead,
+  });
   const tree = createTreeState({
     id: repository,
     entries: contents.entries,
@@ -52,7 +59,7 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
   });
   contents.completeDirectory(ROOT_PATH);
   // A page that lists a directory should show the same contents in the tree.
-  tree.reveal(currentPath, { isDirectory: listing !== undefined });
+  tree.reveal(currentPath);
 
   const linkTo = (node: TreeNode): string | undefined =>
     node.kind === 'submodule' ? node.link : sourceLink(repository, props.gitRef, node.path);

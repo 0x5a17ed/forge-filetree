@@ -41,6 +41,9 @@ export function parsePreferences(stored: unknown): Preferences {
   ) as unknown as Preferences;
 }
 
+export const areSamePreferences = (left: Preferences, right: Preferences): boolean =>
+  preferenceNames.every((name) => left[name] === right[name]);
+
 const item = storage.defineItem<unknown>('sync:preferences');
 
 export const loadPreferences = async (): Promise<Preferences> =>

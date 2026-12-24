@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, onCleanup, onMount } from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 
 import {
   fetchPullRequestDiff,
@@ -91,13 +91,16 @@ export interface CodeView {
 }
 
 /** Finds out which files belong to a page. Pages without code show what was open before. */
-export function createCodeView(page: ForgePage): Remote<CodeView> {
+export function createCodeView(page: ForgePage, isPageRead: Accessor<boolean>): Remote<CodeView> {
   const { link } = page.repository;
   if (page.kind === 'code') {
     const { location } = page;
     writeLastLocation(link, location);
-    const listing = readDirectoryListing(document, location.path);
-    return createConstant({ location, ...(listing ? { listing } : {}) });
+    const value = createMemo((): CodeView => {
+      const listing = isPageRead() ? readDirectoryListing(document, location.path) : undefined;
+      return { location, ...(listing ? { listing } : {}) };
+    });
+    return { ...createConstant<CodeView>({ location }), value };
   }
 
   const location = readLastLocation(link);

@@ -2,16 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type CommitId, type RepoPath, toRepoPath } from '../../../src/forge/paths';
 import type { RepositoryLink } from '../../../src/forge/repository';
+import { DEFAULT_PREFERENCES } from '../../../src/settings/preferences';
 import {
-  readDockedSpace,
   readExpansion,
   readFileList,
   readLastLocation,
+  readLastRepository,
+  readLastSettings,
   readListing,
-  writeDockedSpace,
   writeExpansion,
   writeFileList,
   writeLastLocation,
+  writeLastRepository,
+  writeLastSettings,
   writeListing,
 } from '../../../src/sidebar/session';
 import { createExpansion } from '../../../src/tree/expansion';
@@ -36,18 +39,25 @@ describe('session', () => {
       path: '' as RepoPath,
     } as const;
     const expansion = createExpansion(true, paths);
+    const repository = { link: REPOSITORY, owner: 'dev', name: 'demo' };
+    const settings = {
+      layout: { isPinned: false, width: 300 },
+      preferences: { ...DEFAULT_PREFERENCES, colouredIcons: false },
+    };
 
     writeFileList(REPOSITORY, COMMIT, paths);
     writeListing(REPOSITORY, COMMIT, listing);
     writeLastLocation(REPOSITORY, location);
     writeExpansion('tree', expansion);
-    writeDockedSpace({ repository: REPOSITORY, width: 280 });
+    writeLastRepository(repository);
+    writeLastSettings(settings);
 
     expect(readFileList(REPOSITORY, COMMIT)).toEqual(paths);
     expect(readListing(REPOSITORY, COMMIT)).toEqual(listing);
     expect(readLastLocation(REPOSITORY)).toEqual(location);
     expect(readExpansion('tree')).toEqual(expansion);
-    expect(readDockedSpace()).toEqual({ repository: REPOSITORY, width: 280 });
+    expect(readLastRepository()).toEqual(repository);
+    expect(readLastSettings()).toEqual(settings);
   });
 
   it('keeps commits apart', () => {
@@ -55,20 +65,15 @@ describe('session', () => {
     expect(readFileList(REPOSITORY, OTHER_COMMIT)).toBeUndefined();
   });
 
-  it('forgets the space of a sidebar that is gone', () => {
-    writeDockedSpace({ repository: REPOSITORY, width: 280 });
-    writeDockedSpace(undefined);
-    expect(readDockedSpace()).toBeUndefined();
-  });
-
   it.each(['', '{', 'null', '[1]', '{"width":"1"}'])('ignores damaged values: %j', (text) => {
-    for (const key of ['docked', 'expansion:tree', `location:${REPOSITORY}`]) {
+    for (const key of ['repository', 'settings', 'expansion:tree', `location:${REPOSITORY}`]) {
       sessionStorage.setItem(`forge-file-tree:${key}`, text);
     }
     sessionStorage.setItem(`forge-file-tree:tree:files:${REPOSITORY}@${COMMIT}`, text);
     sessionStorage.setItem(`forge-file-tree:tree:listing:${REPOSITORY}@${COMMIT}`, text);
 
-    expect(readDockedSpace()).toBeUndefined();
+    expect(readLastRepository()).toBeUndefined();
+    expect(readLastSettings()).toBeUndefined();
     expect(readExpansion('tree')).toBeUndefined();
     expect(readLastLocation(REPOSITORY)).toBeUndefined();
     expect(readFileList(REPOSITORY, COMMIT)).toBeUndefined();

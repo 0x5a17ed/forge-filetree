@@ -62,6 +62,10 @@ export class SidebarPage {
     return this.query('return Boolean(root?.querySelector(arguments[0]));', selector);
   }
 
+  async isPresent(): Promise<boolean> {
+    return this.driver.executeScript('return document.querySelector("forge-file-tree") !== null;');
+  }
+
   async isVisible(): Promise<boolean> {
     return this.query('return root?.querySelector(".sidebar")?.hidden === false;');
   }

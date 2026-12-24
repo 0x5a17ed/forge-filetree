@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { isForgeDocument, readForgePage } from '../../../src/forge/page';
+import type { CodeLocation } from '../../../src/forge/code-location';
+import { isForgeDocument, predictForgePage, readForgePage } from '../../../src/forge/page';
+import type { RepositoryLink } from '../../../src/forge/repository';
 import { FORGEJO_VERSIONS, loadFixture, parseHtml, readFixture } from '../fixtures';
 
 const REPOSITORY = { link: '/dev/demo', owner: 'dev', name: 'demo' };
@@ -86,5 +88,54 @@ describe('other pages', () => {
 
   it('do not describe a repository', () => {
     expect(readForgePage(page, '/dev/demo')).toBeUndefined();
+  });
+});
+
+describe('predictForgePage', () => {
+  const repository = { link: '/dev/demo' as RepositoryLink, owner: 'dev', name: 'demo' };
+  const last = {
+    ref: { type: 'branch', name: 'feature/slashed/name' },
+    commit: '9f7d4160ce',
+    path: 'README.md',
+  } as CodeLocation;
+
+  it.each([
+    ['/dev/demo', ''],
+    ['/dev/demo/src/branch/feature/slashed/name', ''],
+    ['/dev/demo/src/branch/feature/slashed/name/', ''],
+    ['/dev/demo/src/branch/feature/slashed/name/src/index.ts', 'src/index.ts'],
+    ['/dev/demo/blame/branch/feature/slashed/name/src/index.ts', 'src/index.ts'],
+    [
+      '/dev/demo/src/branch/feature/slashed/name/with%20space/%C3%A4%23%25.txt',
+      'with space/ä#%.txt',
+    ],
+  ])('knows what %s shows', (pathname, path) => {
+    expect(predictForgePage(repository, last, pathname)).toEqual({
+      kind: 'code',
+      repository,
+      location: { ...last, path },
+    });
+  });
+
+  it.each(['/dev/demo/issues', '/dev/demo/pulls', '/dev/demo/settings/hooks'])(
+    'expects no code at %s',
+    (pathname) => {
+      expect(predictForgePage(repository, last, pathname)).toEqual({ kind: 'other', repository });
+    },
+  );
+
+  it.each([
+    '/dev/demo/src/branch/feature/slashed/names/a.ts',
+    '/dev/demo/src/tag/feature/slashed/name/a.ts',
+    '/dev/demo/src/branch/%E0%A4%A',
+    '/dev/demo/pulls/1/files',
+    '/dev/demo/commit/9f7d4160ce',
+    '/dev/demo/compare/main...pr',
+  ])('leaves %s to the page itself', (pathname) => {
+    expect(predictForgePage(repository, last, pathname)).toBeUndefined();
+  });
+
+  it('needs to know what the visitor saw last', () => {
+    expect(predictForgePage(repository, undefined, '/dev/demo')).toBeUndefined();
   });
 });

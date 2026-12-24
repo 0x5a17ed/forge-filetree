@@ -1,4 +1,4 @@
-import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
+import { type Accessor, createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js';
 
 import {
   fetchDirectory,
@@ -35,8 +35,10 @@ export interface RepositoryTree {
 export interface RepositoryTreeSource {
   readonly repository: RepositoryLink;
   readonly commit: CommitId;
-  /** Directories that the current page already shows. */
-  readonly listing?: DirectoryListing;
+  /** Directories that the current page shows. */
+  readonly pageListing: Accessor<DirectoryListing | undefined>;
+  /** Whether the browser has read the page. Until then, the page may still bring a directory. */
+  readonly isPageRead: Accessor<boolean>;
 }
 
 const toFailure = (error: unknown): RequestFailure =>
@@ -73,8 +75,11 @@ export function createRepositoryTree(source: RepositoryTreeSource): RepositoryTr
 
   const [files, setFiles] = createSignal(readFileList(repository, commit));
   const [listFailure, setListFailure] = createSignal<RequestFailure>();
-  const [listing, setListing] = createSignal<DirectoryListing>(
-    new Map([...(readListing(repository, commit) ?? []), ...(source.listing ?? [])]),
+  const [requestedListing, setRequestedListing] = createSignal<DirectoryListing>(
+    readListing(repository, commit) ?? new Map(),
+  );
+  const listing = createMemo<DirectoryListing>(
+    () => new Map([...requestedListing(), ...(source.pageListing() ?? [])]),
   );
   const [states, setStates] = createSignal<ReadonlyMap<RepoPath, DirectoryState>>(new Map());
 
@@ -105,7 +110,7 @@ export function createRepositoryTree(source: RepositoryTreeSource): RepositoryTr
   const loadDirectory = async (directory: RepoPath): Promise<void> => {
     try {
       const found = await fetchDirectory(repository, commit, directory, cancellation.signal);
-      setListing((previous) => new Map([...previous, ...found]));
+      setRequestedListing((previous) => new Map([...previous, ...found]));
       setDirectoryState(directory, undefined);
       writeListing(repository, commit, listing());
     } catch (error) {
@@ -116,10 +121,18 @@ export function createRepositoryTree(source: RepositoryTreeSource): RepositoryTr
   };
 
   const queue: RepoPath[] = [];
+  const takeFromQueue = (): RepoPath | undefined => {
+    const directory = queue.shift();
+    if (directory === undefined || !listing().has(directory)) return directory;
+    // The page has brought this one in the meantime.
+    setDirectoryState(directory, undefined);
+    return takeFromQueue();
+  };
+
   let runningRequests = 0;
   const startRequests = (): void => {
-    if (runningRequests >= MAX_PARALLEL_REQUESTS) return;
-    const directory = queue.shift();
+    if (!source.isPageRead() || runningRequests >= MAX_PARALLEL_REQUESTS) return;
+    const directory = takeFromQueue();
     if (directory === undefined) return;
 
     runningRequests += 1;
@@ -129,6 +142,8 @@ export function createRepositoryTree(source: RepositoryTreeSource): RepositoryTr
     });
     startRequests();
   };
+
+  createEffect(on(source.isPageRead, startRequests));
 
   const requestDirectory = (directory: RepoPath): void => {
     if (listing().has(directory) || states().has(directory)) return;

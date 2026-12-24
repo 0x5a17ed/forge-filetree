@@ -11,6 +11,7 @@ import {
 } from './repository.ts';
 import { restrictForge } from './restricted-forge.ts';
 import { SidebarPage } from './sidebar-page.ts';
+import { slowDownForge, type SlowForge } from './slow-forge.ts';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -262,6 +263,61 @@ describe('browsing a forge that withholds the list of files', () => {
   it('shows the way to the current file', async () => {
     await restricted.open('/dev/demo/src/branch/main/src/components/tree/row.tsx');
     await restricted.waitForRow('src/components/tree/row.tsx', (row) => row.isCurrent);
+  });
+});
+
+describe('moving from page to page', () => {
+  const MAIN = '/dev/demo/src/branch/main';
+  let forge: SlowForge;
+  let slow: SidebarPage;
+
+  beforeAll(async () => {
+    forge = await slowDownForge(inject('forgeUrls')[inject('forgejoVersion')] ?? '');
+    slow = new SidebarPage(driver, forge.url);
+  });
+
+  afterAll(async () => {
+    await forge.stop();
+  });
+
+  it('shows the next file in the tree before its page is complete', async () => {
+    await slow.open(`${MAIN}/README.md`);
+    await slow.waitForRow('README.md', (row) => row.isCurrent);
+    forge.holdNextPage();
+    await slow.open(`${MAIN}/src/components/button.tsx`);
+    expect(forge.earlyFile()).toBe('src/components/button.tsx');
+
+    await slow.waitForRow('src/components/button.tsx', (row) => row.isCurrent);
+    expect(await slow.pageMargin()).toBe('280px');
+  });
+
+  it('corrects itself when a page belongs to another branch', async () => {
+    await sidebar.open('/dev/demo/src/branch/changes/src/entry.ts');
+    await sidebar.waitForRow('src/entry.ts', (row) => row.isCurrent);
+    // Only the page tells that this is the main branch.
+    await sidebar.open('/dev/demo');
+    await sidebar.waitForRow('Dockerfile');
+    expect(await sidebar.text('.subject')).toBe('main');
+    expect(await listPaths()).not.toContain('src/entry.ts');
+  });
+
+  it('prefers the stored settings to the ones of the previous page', async () => {
+    await sidebar.open(`${MAIN}/README.md`);
+    await sidebar.waitForRow('README.md');
+    await driver.executeScript(`
+      const key = 'forge-file-tree:settings';
+      const settings = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.setItem(key, JSON.stringify({ ...settings, layout: { isPinned: true, width: 400 } }));`);
+    await sidebar.open(`${MAIN}/Dockerfile`);
+    await sidebar.waitFor('stored width', async () => (await sidebar.pageMargin()) === '280px');
+  });
+
+  it('leaves the plain text of a file alone', async () => {
+    await sidebar.open(`${MAIN}/README.md`);
+    await sidebar.waitForRow('README.md');
+    await sidebar.open('/dev/demo/raw/branch/main/README.md');
+    expect(await sidebar.isPresent()).toBe(false);
+    expect(await sidebar.pageMargin()).toBe('0px');
   });
 });
 

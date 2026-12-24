@@ -1,4 +1,4 @@
-import { createRoot } from 'solid-js';
+import { createRoot, createSignal } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as client from '../../../src/forge/client';
@@ -15,6 +15,8 @@ import type { TreeEntry } from '../../../src/tree/entry';
 const SOURCE: RepositoryTreeSource = {
   repository: '/dev/demo' as RepositoryLink,
   commit: '9f7d4160ce' as CommitId,
+  pageListing: () => undefined,
+  isPageRead: () => true,
 };
 const SRC = toRepoPath('src');
 
@@ -166,9 +168,30 @@ describe('createRepositoryTree', () => {
 
   it('uses directories that the page already shows', () => {
     const fetchDirectory = vi.spyOn(client, 'fetchDirectory');
-    const { tree } = createTree({ ...SOURCE, listing: listingOf(ROOT_PATH, ['x', 'file']) });
+    const { tree } = createTree({
+      ...SOURCE,
+      pageListing: () => listingOf(ROOT_PATH, ['x', 'file']),
+    });
     tree.completeDirectory(ROOT_PATH);
     expect(fetchDirectory).not.toHaveBeenCalled();
     expect(listPaths(tree)).toEqual(['x']);
+  });
+
+  it('waits for the page before it requests directories', async () => {
+    const fetchDirectory = vi
+      .spyOn(client, 'fetchDirectory')
+      .mockImplementation((_, __, directory) => Promise.resolve(listingOf(directory)));
+    const [isPageRead, setIsPageRead] = createSignal(false);
+    const pageListing = () => (isPageRead() ? listingOf(SRC, ['src/x', 'file']) : undefined);
+    const { tree } = createTree({ ...SOURCE, pageListing, isPageRead });
+    tree.completeDirectory(SRC);
+    await settle();
+    expect(fetchDirectory).not.toHaveBeenCalled();
+
+    setIsPageRead(true);
+    await settle();
+    expect(fetchDirectory.mock.calls.map(([, , directory]) => directory)).toEqual([ROOT_PATH]);
+    expect(tree.findPlaceholder(SRC)).toBeUndefined();
+    expect(listPaths(tree)).toContain('src/x');
   });
 });

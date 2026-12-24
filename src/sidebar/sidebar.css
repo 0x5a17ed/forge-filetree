@@ -74,6 +74,10 @@ svg {
   font: 13px/1.4 var(--fonts-regular, system-ui, sans-serif);
 }
 
+:host(.invisible) :is(.edge-button, .sidebar) {
+  visibility: hidden;
+}
+
 .edge-button {
   position: fixed;
   inset: 72px auto auto 0;

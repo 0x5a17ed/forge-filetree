@@ -31,7 +31,7 @@ function showTree(initialPath: string) {
       mergeDirectories: () => true,
       isOpenByDefault: false,
     });
-    tree.reveal(currentPath(), { isDirectory: false });
+    tree.reveal(currentPath());
     return (
       <TreeView
         label="Files"

@@ -18,6 +18,7 @@ import { PreferencesForm } from '../settings/PreferencesForm';
 import type { SidebarCommand } from '../sites/commands';
 import { describeFileCount } from './file-count';
 import { CodePanel } from './CodePanel';
+import type { SidebarPage } from './expected-page';
 import type { Frame } from './frame';
 import { IconButton } from './IconButton';
 import { FailureNotice, LoadingNotice, Notice } from './Notice';
@@ -26,7 +27,10 @@ import { createCodeView, createDiffSource, type DiffSource } from './sources';
 import { createIsLight } from './theme';
 
 export interface SidebarProps {
-  readonly page: ForgePage;
+  /** A new page replaces the contents. The frame around them stays. */
+  readonly page: SidebarPage;
+  /** Whether the browser has read the page. Everything about it is only expected before that. */
+  readonly isPageRead: boolean;
   readonly frame: Frame;
   readonly preferences: Preferences;
   readonly onPreferencesChange: (preferences: Preferences) => void;
@@ -46,7 +50,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
     sidebar.querySelector<HTMLInputElement>('.filter-input')?.select();
   };
 
-  // The page and its shortcuts stay the same for as long as the sidebar exists.
+  // The shortcuts stay the same for as long as the sidebar exists.
   // eslint-disable-next-line solid/reactivity
   props.onReady((command) => {
     if (command === 'focus-filter') focusFilter();
@@ -104,7 +108,20 @@ export function Sidebar(props: SidebarProps): JSX.Element {
             </div>
           }
         >
-          <Contents page={props.page} frame={frame()} preferences={props.preferences} />
+          <Show
+            when={props.page.kind !== 'pending' && props.page}
+            fallback={<LoadingNotice />}
+            keyed
+          >
+            {(page) => (
+              <Contents
+                page={page}
+                isPageRead={props.isPageRead}
+                frame={frame()}
+                preferences={props.preferences}
+              />
+            )}
+          </Show>
         </Show>
         <footer>
           <IconButton
@@ -123,7 +140,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   );
 }
 
-function Header(props: { readonly page: ForgePage; readonly frame: Frame }): JSX.Element {
+function Header(props: { readonly page: SidebarPage; readonly frame: Frame }): JSX.Element {
   const repository = () => props.page.repository;
   const ownerLink = (): string => repository().link.slice(0, repository().link.lastIndexOf('/'));
 
@@ -167,6 +184,7 @@ const describeRef = (ref: GitRef): string =>
 
 interface ContentsProps {
   readonly page: ForgePage;
+  readonly isPageRead: boolean;
   readonly frame: Frame;
   readonly preferences: Preferences;
 }
@@ -245,6 +263,7 @@ function ChangesPanel(
               gitRef={{ type: 'commit', name: commit() }}
               commit={commit()}
               currentPath={ROOT_PATH}
+              isPageRead={props.isPageRead}
               preferences={props.preferences}
               isLight={props.isLight()}
             />
@@ -271,7 +290,7 @@ function ChangesPanel(
 
 function BrowsePanel(props: ContentsProps & { readonly isLight: Accessor<boolean> }): JSX.Element {
   // eslint-disable-next-line solid/reactivity -- The page never changes.
-  const view = createCodeView(props.page);
+  const view = createCodeView(props.page, () => props.isPageRead);
   const isCodePage = (): boolean => props.page.kind === 'code';
 
   return (
@@ -296,6 +315,7 @@ function BrowsePanel(props: ContentsProps & { readonly isLight: Accessor<boolean
               commit={target().commit}
               currentPath={isCodePage() ? target().path : ROOT_PATH}
               listing={view.value()?.listing}
+              isPageRead={props.isPageRead}
               preferences={props.preferences}
               isLight={props.isLight()}
             />

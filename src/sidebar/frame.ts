@@ -27,6 +27,8 @@ export interface Frame {
   readonly leave: () => void;
   readonly setWidth: (width: number) => void;
   readonly saveWidth: () => void;
+  /** Takes over a layout that is stored already. */
+  readonly applyLayout: (layout: Layout) => void;
 }
 
 export interface FrameOptions {
@@ -120,5 +122,6 @@ export function createFrame(options: FrameOptions): Frame {
     saveWidth: () => {
       options.onLayoutChange(layout());
     },
+    applyLayout: setLayout,
   };
 }

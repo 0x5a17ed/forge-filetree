@@ -1,8 +1,11 @@
 import type { CodeLocation } from '../forge/code-location';
 import type { DirectoryListing } from '../forge/directory-listing';
 import { type CommitId, parseCommitId, type RepoPath, ROOT_PATH, toRepoPath } from '../forge/paths';
-import type { RepositoryLink } from '../forge/repository';
+import type { Repository, RepositoryLink } from '../forge/repository';
+import { parseLayout } from '../settings/layout';
+import { parsePreferences } from '../settings/preferences';
 import { toRecord } from '../settings/record';
+import type { Settings } from '../settings/settings';
 import type { TreeEntry } from '../tree/entry';
 import { createExpansion, type Expansion } from '../tree/expansion';
 
@@ -11,7 +14,7 @@ import { createExpansion, type Expansion } from '../tree/expansion';
  *
  * Forgejo loads a full page for every file. The session storage of the page is the only storage
  * that a new page can read before the browser paints it, which keeps the sidebar from flickering.
- * It holds nothing that the page could not request itself and it ends with the tab.
+ * It holds nothing that the page must not know, and it ends with the tab.
  */
 
 const PREFIX = 'forge-file-tree:';
@@ -56,14 +59,6 @@ function write(key: string, value: unknown): void {
   dropTrees();
   tryWrite(key, text);
 }
-
-const remove = (key: string): void => {
-  try {
-    sessionStorage.removeItem(PREFIX + key);
-  } catch {
-    // Without a storage there is nothing to remove.
-  }
-};
 
 const parsePaths: Parse<RepoPath[]> = (value) =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
@@ -110,25 +105,33 @@ const parseLocation: Parse<CodeLocation> = (value) => {
   return { ref: { type, name }, commit: id, path: ROOT_PATH };
 };
 
-/** The space that the sidebar took up on the previous page. */
-export interface DockedSpace {
-  readonly repository: string;
-  readonly width: number;
-}
-
-const parseDockedSpace: Parse<DockedSpace> = (value) => {
-  const { repository, width } = toRecord(value);
-  return typeof repository === 'string' && typeof width === 'number'
-    ? { repository, width }
+const parseSettings: Parse<Settings> = (value) => {
+  const { layout, preferences } = toRecord(value);
+  return layout && preferences
+    ? { layout: parseLayout(layout), preferences: parsePreferences(preferences) }
     : undefined;
 };
 
-export const readDockedSpace = (): DockedSpace | undefined => read('docked', parseDockedSpace);
+/** A copy of the settings. The storage of the extension answers too late for the first paint. */
+export const readLastSettings = (): Settings | undefined => read('settings', parseSettings);
 
-export function writeDockedSpace(space: DockedSpace | undefined): void {
-  if (space) write('docked', space);
-  else remove('docked');
-}
+export const writeLastSettings = (settings: Settings): void => {
+  write('settings', settings);
+};
+
+const parseRepository: Parse<Repository> = (value) => {
+  const { link, owner, name } = toRecord(value);
+  return typeof link === 'string' && typeof owner === 'string' && typeof name === 'string'
+    ? { link: link as RepositoryLink, owner, name }
+    : undefined;
+};
+
+/** The repository that the previous page belonged to. */
+export const readLastRepository = (): Repository | undefined => read('repository', parseRepository);
+
+export const writeLastRepository = (repository: Repository): void => {
+  write('repository', repository);
+};
 
 /** The branch, tag or commit that the visitor looked at last. */
 export const readLastLocation = (repository: RepositoryLink): CodeLocation | undefined =>

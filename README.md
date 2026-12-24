@@ -79,7 +79,7 @@ The following shortcuts work on every page with a sidebar. You can change the fi
 
 The extension only talks to the forge that you are visiting. It uses the session of your browser, so private repositories work and no access token is necessary. It does not collect any data.
 
-Your browser stores the settings and the width of the sidebar. The state of the tree stays in the tab and disappears when you close it.
+Your browser stores the settings and the width of the sidebar. The state of the tree and a copy of the settings stay in the tab and disappear when you close it.
 
 ## Known limits
 

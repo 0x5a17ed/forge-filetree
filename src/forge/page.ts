@@ -1,4 +1,5 @@
 import { type CodeLocation, readCodeLocation } from './code-location';
+import { toRepoPath } from './paths';
 import type { Repository, RepositoryLink } from './repository';
 
 export interface PullRequest {
@@ -25,6 +26,9 @@ export const isForgeDocument = (page: Document): boolean =>
     ({ textContent }) =>
       textContent.includes('appSubUrl:') && textContent.includes('assetUrlPrefix:'),
   );
+
+/** Whether the browser has read the beginning of a page, which is the bar at the top. */
+export const hasStarted = (page: Document): boolean => page.getElementById('navbar') !== null;
 
 function readRepository(page: Document): Repository | undefined {
   const [ownerLink, repositoryLink] = page.querySelectorAll('.repo-header .flex-item-title a');
@@ -76,4 +80,50 @@ export function readForgePage(page: Document, pathname: string): ForgePage | und
 
   const location = CODE_SECTIONS.includes(segments[0]) ? readCodeLocation(page) : undefined;
   return location ? { kind: 'code', repository, location } : { kind: 'other', repository };
+}
+
+/** Undoes the escaping of an address. Returns nothing if the address is malformed. */
+function decodeAddress(pathname: string): string | undefined {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Finds the path in the address of a code page that shows the same branch, tag or commit. */
+function predictLocation(
+  repository: Repository,
+  section: string,
+  last: CodeLocation,
+  pathname: string,
+): CodeLocation | undefined {
+  const root = `${repository.link}/${section}/${last.ref.type}/${last.ref.name}/`;
+  const address = `${decodeAddress(pathname) ?? ''}/`;
+  return address.startsWith(root)
+    ? { ...last, path: toRepoPath(address.slice(root.length)) }
+    : undefined;
+}
+
+/**
+ * Describes a page by its address alone, before the browser has read it.
+ *
+ * This needs to know what the visitor saw last in the repository. Returns nothing when only the
+ * page itself can tell, for example for pull requests. The page may still turn out differently.
+ */
+export function predictForgePage(
+  repository: Repository,
+  last: CodeLocation | undefined,
+  pathname: string,
+): ForgePage | undefined {
+  const [section, detail] = segmentsBelowRepository(repository, pathname);
+  if (COMPARISON_SECTIONS.includes(section) || (section === 'pulls' && detail)) return undefined;
+  if (!CODE_SECTIONS.includes(section)) return { kind: 'other', repository };
+  if (!last) return undefined;
+
+  const location =
+    section === undefined
+      ? { ...last, path: toRepoPath('') }
+      : predictLocation(repository, section, last, pathname);
+  return location && { kind: 'code', repository, location };
 }

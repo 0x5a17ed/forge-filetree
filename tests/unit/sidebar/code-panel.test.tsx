@@ -28,6 +28,7 @@ async function showPanel(directoryCount: number): Promise<void> {
         gitRef={{ type: 'branch', name: 'main' }}
         commit={'9f7d4160ce' as CommitId}
         currentPath={ROOT_PATH}
+        isPageRead={true}
         preferences={DEFAULT_PREFERENCES}
         isLight={true}
       />

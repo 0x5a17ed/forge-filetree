@@ -118,13 +118,19 @@ export function TreeView(props: TreeViewProps): JSX.Element {
     return { node, start: name.start, top: index * ROW_HEIGHT - scroll() };
   });
 
+  const moveTo = (top: number): void => {
+    container.scrollTop = top;
+    // The browser reports the new position one frame late. The rows would be missing until then.
+    setScroll(container.scrollTop);
+  };
+
   const scrollToRow = (index: number): void => {
     const top = index * ROW_HEIGHT;
     const isAbove = top < container.scrollTop;
     const isBelow = top + ROW_HEIGHT > container.scrollTop + container.clientHeight;
     // Leaves some rows around the target so that its surroundings are visible.
-    if (isAbove) container.scrollTop = top - 2 * ROW_HEIGHT;
-    else if (isBelow) container.scrollTop = top - container.clientHeight + 3 * ROW_HEIGHT;
+    if (isAbove) moveTo(top - 2 * ROW_HEIGHT);
+    else if (isBelow) moveTo(top - container.clientHeight + 3 * ROW_HEIGHT);
   };
 
   const activate = (index: number): void => {
@@ -140,8 +146,9 @@ export function TreeView(props: TreeViewProps): JSX.Element {
     onCleanup(() => {
       observer.disconnect();
     });
-    setHeight(container.clientHeight);
-    container.scrollTop = props.initialScroll ?? 0;
+    // Asking for a size makes the browser lay out the page. Firefox would paint it right away, and
+    // there is nothing to see yet. The observer reports the size before the browser paints.
+    if (document.readyState !== 'loading') setHeight(container.clientHeight);
   });
 
   const currentIndex = createMemo(() =>
@@ -150,6 +157,11 @@ export function TreeView(props: TreeViewProps): JSX.Element {
       : props.rows.findIndex((row) => !isPlaceholder(row) && row.path === props.currentPath),
   );
   const isLaidOut = createMemo(() => height() > 0);
+  // An element without a size cannot scroll.
+  createEffect((isRestored: boolean) => {
+    if (!isRestored && isLaidOut()) moveTo(props.initialScroll ?? 0);
+    return isRestored || isLaidOut();
+  }, false);
   // Whether the tree still has to move to the current file, which may not be in the list yet.
   const [isFollowing, setIsFollowing] = createSignal(false);
   createEffect(

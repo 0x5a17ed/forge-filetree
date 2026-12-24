@@ -1,26 +1,48 @@
-import { createEffect, createSignal, onCleanup } from 'solid-js';
+import { createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 
 import { DIFF_DATA_SELECTOR } from '../forge/diff';
 import type { ForgePage } from '../forge/page';
-import { type Layout, saveLayout } from '../settings/layout';
+import { saveLayout } from '../settings/layout';
 import preferencesCss from '../settings/preferences.css?inline';
-import { type Preferences, savePreferences, watchPreferences } from '../settings/preferences';
+import {
+  areSamePreferences,
+  type Preferences,
+  savePreferences,
+  watchPreferences,
+} from '../settings/preferences';
+import type { Settings } from '../settings/settings';
 import { onCommand } from '../sites/commands';
+import { isAsExpected, type SidebarPage } from './expected-page';
 import { createFrame } from './frame';
 import { hideDiffTree, reservePageSpace } from './page-space';
-import { writeDockedSpace } from './session';
+import { writeLastRepository, writeLastSettings } from './session';
 import { Sidebar } from './Sidebar';
 import sidebarCss from './sidebar.css?inline';
 
 export const HOST_ELEMENT = 'forge-file-tree';
 
-export interface SidebarOptions {
-  readonly page: ForgePage;
-  readonly layout: Layout;
-  readonly preferences: Preferences;
+/** What the sidebar knows about the page around it. */
+interface PageView {
+  readonly page: SidebarPage;
+  /** Whether the browser has read the page. The page is only an expectation before that. */
+  readonly isPageRead: boolean;
+}
+
+export interface SidebarOptions extends PageView {
+  readonly settings: Settings;
+}
+
+export interface MountedSidebar {
+  /** Hides everything without taking it out of the layout. */
+  readonly setVisible: (isVisible: boolean) => void;
+  /** Replaces settings that may be out of date. */
+  readonly applySettings: (settings: Settings) => void;
+  /** Replaces the expected page by what the browser has read. */
+  readonly confirmPage: (page: ForgePage) => void;
+  readonly remove: () => void;
 }
 
 /** Runs a task whose failure has no consequences for the visitor. */
@@ -30,33 +52,61 @@ const run = (name: string, task: Promise<void>): void => {
   });
 };
 
-const isVisibleOn = (page: ForgePage, preferences: Preferences): boolean =>
+const hasDiffData = (): boolean => document.querySelector(DIFF_DATA_SELECTOR) !== null;
+
+const isVisibleOn = (page: SidebarPage, preferences: Preferences): boolean =>
   page.kind !== 'other' || preferences.showOnAllPages;
 
-function SidebarRoot(props: SidebarOptions & { readonly shadow: ShadowRoot }) {
+interface SidebarRootProps {
+  readonly view: PageView;
+  /** The settings from the storage. The visitor may change them here in the meantime. */
+  readonly settings: Settings;
+  readonly shadow: ShadowRoot;
+}
+
+function SidebarRoot(props: SidebarRootProps) {
+  const page = createMemo(() => props.view.page);
   // eslint-disable-next-line solid/reactivity -- Storage provides the initial value only.
-  const [preferences, setPreferences] = createSignal(props.preferences);
+  const [preferences, setPreferences] = createSignal(props.settings.preferences, {
+    equals: areSamePreferences,
+  });
   onCleanup(watchPreferences(setPreferences));
 
   const frame = createFrame({
     // eslint-disable-next-line solid/reactivity -- Storage provides the initial value only.
-    layout: props.layout,
+    layout: props.settings.layout,
     onLayoutChange: (layout) => {
       run('save layout', saveLayout(layout));
     },
     isTyping: () => props.shadow.activeElement?.matches('input[type="text"]') ?? false,
   });
 
-  const isActive = (): boolean => isVisibleOn(props.page, preferences());
+  createEffect(
+    on(
+      () => props.settings,
+      (settings) => {
+        setPreferences(settings.preferences);
+        frame.applyLayout(settings.layout);
+      },
+      { defer: true },
+    ),
+  );
+  createEffect(() => {
+    const layout = { isPinned: frame.isPinned(), width: frame.width() };
+    writeLastSettings({ layout, preferences: preferences() });
+  });
+
+  const isActive = (): boolean => isVisibleOn(page(), preferences());
   const dockedWidth = (): number => (isActive() && frame.isDocked() ? frame.width() : 0);
   createEffect(() => {
-    const width = dockedWidth();
-    reservePageSpace(width);
-    writeDockedSpace(width > 0 ? { repository: props.page.repository.link, width } : undefined);
+    reservePageSpace(dockedWidth());
   });
-  const hasDiff = document.querySelector(DIFF_DATA_SELECTOR) !== null;
   createEffect(() => {
-    hideDiffTree(hasDiff && dockedWidth() > 0 && preferences().replaceDiffTree);
+    if (props.view.isPageRead) writeLastRepository(page().repository);
+  });
+  const hasDiff = createMemo(() => props.view.isPageRead && hasDiffData());
+  createEffect(() => {
+    hideDiffTree(hasDiff() && dockedWidth() > 0 && preferences().replaceDiffTree);
   });
   onCleanup(() => {
     reservePageSpace(0);
@@ -75,7 +125,8 @@ function SidebarRoot(props: SidebarOptions & { readonly shadow: ShadowRoot }) {
     <>
       {isActive() && (
         <Sidebar
-          page={props.page}
+          page={page()}
+          isPageRead={props.view.isPageRead}
           frame={frame}
           preferences={preferences()}
           onPreferencesChange={(next) => {
@@ -95,7 +146,9 @@ function SidebarRoot(props: SidebarOptions & { readonly shadow: ShadowRoot }) {
 export async function mountSidebar(
   context: ContentScriptContext,
   options: SidebarOptions,
-): Promise<void> {
+): Promise<MountedSidebar> {
+  const [view, setView] = createSignal<PageView>(options);
+  const [settings, setSettings] = createSignal(options.settings);
   const ui = await createShadowRootUi(context, {
     name: HOST_ELEMENT,
     position: 'inline',
@@ -105,8 +158,23 @@ export async function mountSidebar(
     // Keeps typing in the sidebar from triggering the keyboard shortcuts of the page.
     isolateEvents: ['keydown', 'keyup', 'keypress'],
     onMount: (container, shadow) =>
-      render(() => <SidebarRoot {...options} shadow={shadow} />, container),
+      render(() => <SidebarRoot view={view()} settings={settings()} shadow={shadow} />, container),
     onRemove: (dispose) => dispose?.(),
   });
   ui.mount();
+
+  return {
+    setVisible: (isVisible) => {
+      ui.shadowHost.classList.toggle('invisible', !isVisible);
+    },
+    applySettings: setSettings,
+    confirmPage: (page) => {
+      setView((previous) => {
+        // Keeping the page keeps the tree as it is. Any page may bring changes along, though.
+        const isUnchanged = isAsExpected(previous.page, page) && !hasDiffData();
+        return { page: isUnchanged ? previous.page : page, isPageRead: true };
+      });
+    },
+    remove: ui.remove,
+  };
 }
