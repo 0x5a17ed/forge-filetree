@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="forgejo-auto"><head>
+ <title>demo/src/index.ts at main - dev/demo - Forgejo: Beyond coding. We forge.</title>
+<script>window.config = {
+  appUrl: 'http:\/\/localhost:3000\/',
+  appSubUrl: '',
+  assetUrlPrefix: '\/assets',
+};</script>
+</head>
+<body class="no-js" hx-swap="outerHTML" hx-ext="morph" hx-push-url="false">
+ <div class="full height">
+<div role="main" aria-label="demo/src/index.ts at main" class="page-content repository file list ">
+ <div class="secondary-nav">
+ <div class="ui container">
+  <div class="repo-header">
+   <div class="flex-item tw-items-center">
+    <div class="flex-item-leading">
+ <svg viewBox="0 0 16 16" class="svg octicon-repo" aria-hidden="true" width="24" height="24"></svg>
+    </div>
+    <div class="flex-item-main">
+     <div class="flex-item-title tw-font-normal">
+      <a class="muted" href="/dev">dev</a>/<a class="muted tw-font-semibold" href="/dev/demo">demo</a>
+     </div>
+    </div>
+    <div class="flex-item-trailing">
+    </div>
+   </div>
+  </div>
+ </div>
+ <overflow-menu class="ui container secondary pointing tabular top attached borderless menu tw-pt-0 tw-my-0">
+ </overflow-menu>
+ <div class="ui tabs divider"></div>
+</div>
+ <div class="ui container ">
+ <div id="flash-message" hx-swap-oob="true"></div>
+  <div class="ui form tw-hidden tw-flex tw-gap-2 tw-my-2" id="topic_edit">
+   <div class="tw-flex-1">
+    <input type="text" id="topic-input" name="topics" value="">
+   </div>
+   <div>
+    <button class="ui basic button" id="cancel_topic_edit">Cancel</button>
+    <button class="ui primary button" id="save_topic" data-link="/dev/demo/topics">Save</button>
+   </div>
+  </div>
+  <div class="repo-button-row">
+   <div class="button-sequence tw-gap-y-2">
+<script type="module">
+ const data = {
+  'mode': 'branches',
+  'showBranchesInDropdown':  true ,
+  'branchForm':  null ,
+  'disableCreateBranch':  false ,
+  'setAction':  null ,
+  'submitForm':  null ,
+  'viewType': "branch",
+  'refName': "main",
+  'commitIdShort': "9f7d4160ce",
+  'tagName': "",
+  'branchName': "main",
+  'noTag':  null ,
+  'defaultSelectedRefName': "main",
+  'repoDefaultBranch': "main",
+  'enableFeed':  true ,
+  'rssURLPrefix': '\/dev\/demo/rss/branch/',
+  'branchURLPrefix': '\/dev\/demo/src/branch/',
+  'branchURLSuffix': '/src\/index.ts',
+  'tagURLPrefix': '\/dev\/demo/src/tag/',
+  'tagURLSuffix': '/src\/index.ts',
+  'repoLink': "/dev/demo",
+  'treePath': "src/index.ts",
+  'branchNameSubURL': "branch/main",
+ };
+ window.config.pageData.branchDropdownDataList = window.config.pageData.branchDropdownDataList || [];
+ window.config.pageData.branchDropdownDataList.push(data);
+</script>
+<div class="js-branch-tag-selector ">
+</div>
+     <a id="new-pull-request" class="ui compact basic button" href="/dev/demo/compare/main...main" data-tooltip-content="New pull request">
+      <svg viewBox="0 0 16 16" class="svg octicon-git-pull-request" aria-hidden="true" width="16" height="16"></svg>
+     </a>
+ <span class="breadcrumb repo-path tw-ml-1">
+  <a class="section" href="/dev/demo/src/branch/main" title="demo">demo</a><span class="breadcrumb-divider">/</span><span class="section"><a href="/dev/demo/src/branch/main/src" title="src">src</a></span><span class="breadcrumb-divider">/</span><span class="active section" title="index.ts">index.ts</span>
+    <button class="btn interact-fg tw-p-2" data-clipboard-text="src/index.ts" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button></span>
+   </div>
+   <div class="tw-flex tw-items-center max-[390px]:tw-w-full">
+   </div>
+  </div>
+   <div class="tab-size-4 non-diff-file-content">
+  <div id="repo-file-commit-box" class="ui segment list-header tw-mb-4 tw-flex tw-justify-between">
+   <div class="latest-commit">
+  <img loading="lazy" alt="" class="ui avatar tw-align-middle tw-mr-2" src="/avatars/be9d18f611892a738e54f2a3a171e2f9?size=64" title="dev" width="24" height="24">
+   <a class="muted author-wrapper" title="dev" href="/dev"><strong>dev</strong></a>
+<a href="/dev/demo/commit/a4c7c1d1fadf0e46c6cf0e629d6b7bd59088ba94" rel="nofollow" class="sha label">
+ <span class="shortsha">a4c7c1d1fa</span></a>
+ <span class="grey commit-summary" title="init"><span class="message-wrapper"><a href="/dev/demo/commit/a4c7c1d1fadf0e46c6cf0e629d6b7bd59088ba94" class="default-link muted">init</a></span>
+ </span>
+   </div>
+     <div class="text grey age">
+      <relative-time prefix="" tense="past" datetime="2026-12-24T13:18:25+01:00" data-tooltip-content="" data-tooltip-interactive="true">2026-12-24 13:18:25 +01:00</relative-time>
+     </div>
+  </div>
+ <h4 class="file-header ui top attached header tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+  <div class="file-header-left tw-flex tw-items-center tw-pr-4 tw-flex-wrap tw-gap-2">
+    <div class="file-info tw-font-mono">
+  <div class="file-info-entry">
+   1 line
+  </div>
+  <div class="file-info-entry">
+   24 B
+  </div>
+  <div class="file-info-entry">
+   TypeScript
+  </div>
+</div>
+  </div>
+  <div class="file-header-right file-actions tw-flex tw-items-center tw-flex-wrap">
+    <div class="ui buttons tw-mr-1">
+     <a class="ui mini basic button" href="/dev/demo/raw/branch/main/src/index.ts">Raw</a>
+      <a class="ui mini basic button" href="/dev/demo/src/commit/9f7d4160cec0511b15010aec5647204a425113ca/src/index.ts">Permalink</a>
+      <a class="ui mini basic button" href="/dev/demo/blame/branch/main/src/index.ts">Blame</a>
+     <a class="ui mini basic button" href="/dev/demo/commits/branch/main/src/index.ts">History</a>
+    </div>
+    <a download="" class="btn-octicon" href="/dev/demo/raw/branch/main/src/index.ts" data-tooltip-content="Download file">
+     <svg viewBox="0 0 16 16" class="svg octicon-download" aria-hidden="true" width="16" height="16"></svg>
+    </a>
+    <a href="#" id="copy-content" class="btn-octicon " data-tooltip-content="Copy content">
+     <svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg>
+    </a>
+      <a class="btn-octicon" href="/dev/demo/rss/branch/main/src/index.ts" data-tooltip-content="RSS feed">
+       <svg viewBox="0 0 16 16" class="svg octicon-rss" aria-hidden="true" width="14" height="14"></svg>
+      </a>
+      <a class="btn-octicon" href="/dev/demo/_edit/main/src/index.ts" data-tooltip-content="Edit file">
+       <svg viewBox="0 0 16 16" class="svg octicon-pencil" aria-hidden="true" width="16" height="16"></svg>
+      </a>
+      <a class="btn-octicon btn-octicon-danger" href="/dev/demo/_delete/main/src/index.ts" data-tooltip-content="Delete file">
+       <svg viewBox="0 0 16 16" class="svg octicon-trash" aria-hidden="true" width="16" height="16"></svg>
+      </a>
+  </div>
+ </h4>
+ <div class="ui bottom attached table unstackable segment">
+ </div>
+</div>
+ </div>
+</div>
+ </div>
+</body></html>

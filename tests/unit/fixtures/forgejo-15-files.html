@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="forgejo-auto"><head>
+ <title>#1 - Rework the tree &amp; &lt;things&gt; - dev/demo - Forgejo: Beyond coding. We forge.</title>
+<script>window.config = {
+  appUrl: 'http:\/\/localhost:3000\/',
+  appSubUrl: '',
+  assetUrlPrefix: '\/assets',
+};</script>
+</head>
+<body class="no-js" hx-swap="outerHTML" hx-ext="morph" hx-push-url="false">
+ <div class="full height">
+<input type="hidden" id="repolink" value="dev/demo">
+<input type="hidden" id="issueIndex" value="1">
+<div role="main" aria-label="#1 - Rework the tree &amp; &lt;things&gt;" class="page-content repository view issue pull files diff">
+ <div class="secondary-nav">
+ <div class="ui container">
+  <div class="repo-header">
+   <div class="flex-item tw-items-center">
+    <div class="flex-item-leading">
+ <svg viewBox="0 0 16 16" class="svg octicon-repo" aria-hidden="true" width="24" height="24"></svg>
+    </div>
+    <div class="flex-item-main">
+     <div class="flex-item-title tw-font-normal">
+      <a class="muted" href="/dev">dev</a>/<a class="muted tw-font-semibold" href="/dev/demo">demo</a>
+     </div>
+    </div>
+    <div class="flex-item-trailing">
+    </div>
+   </div>
+  </div>
+ </div>
+ <overflow-menu class="ui container secondary pointing tabular top attached borderless menu tw-pt-0 tw-my-0">
+ </overflow-menu>
+ <div class="ui tabs divider"></div>
+</div>
+ <div class="ui container fluid padded">
+<div class="issue-title-header">
+ <div class="issue-title" id="issue-title-display">
+  <h1 class="tw-break-anywhere">
+   Rework the tree &amp; &lt;things&gt;    <span class="index">#1</span>
+  </h1>
+  <div class="button-row">
+   <button id="issue-title-edit-show" class="ui small basic button">Edit</button>
+  </div>
+ </div>
+ <div class="ui form issue-title tw-hidden" id="issue-title-editor">
+  <div class="ui input tw-flex-1">
+   <input value="Rework the tree &amp; &lt;things&gt;" data-old-title="Rework the tree &amp; &lt;things&gt;" maxlength="245" autocomplete="off" class="js-quick-submit">
+  </div>
+  <div class="button-row">
+   <button class="ui small basic cancel button">Cancel</button>
+   <button class="ui small primary button" data-update-url="/dev/demo/issues/1/title">
+    Save
+   </button>
+  </div>
+ </div>
+ <div class="issue-title-meta">
+    <div class="ui green label issue-state-label"><svg viewBox="0 0 16 16" class="svg octicon-git-pull-request" aria-hidden="true" width="16" height="16"></svg> Open</div>
+  <div class="tw-ml-2 tw-flex-1 tw-break-anywhere">
+      <span id="pull-desc-display" class="pull-desc">
+       <a href="/dev">dev</a>
+       wants to merge 1 commit from <code><a href="/dev/demo/src/branch/pr">pr</a> <button class="btn interact-fg" data-tooltip-content="Copy branch name" data-clipboard-text="pr"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button></code> into <code id="branch_target"><a href="/dev/demo/src/branch/main">main</a></code>
+      </span>
+     <span id="pull-desc-editor" class="tw-hidden flex-text-block" data-target-update-url="/dev/demo/pull/1/target_branch">
+      <svg viewBox="0 0 16 16" class="svg octicon-arrow-right" aria-hidden="true" width="16" height="16"></svg>
+     </span>
+  </div>
+ </div>
+</div>
+  <div class="ui pull tabs container">
+ <div class="ui top attached pull tabular menu">
+  <a class="item " href="/dev/demo/pulls/1">
+   <svg viewBox="0 0 16 16" class="svg octicon-comment-discussion" aria-hidden="true" width="16" height="16"></svg>
+   Conversation
+   <span class="ui small label">0</span>
+  </a>
+  <a class="item " href="/dev/demo/pulls/1/commits">
+   <svg viewBox="0 0 16 16" class="svg octicon-git-commit" aria-hidden="true" width="16" height="16"></svg>
+   Commits
+   <span class="ui small label">1</span>
+  </a>
+  <a class="item active" href="/dev/demo/pulls/1/files">
+   <svg viewBox="0 0 16 16" class="svg octicon-diff" aria-hidden="true" width="16" height="16"></svg>
+   Files changed
+   <span class="ui small label">16</span>
+  </a>
+  <span class="tw-ml-auto tw-pl-3 tw-whitespace-nowrap tw-pr-0 tw-font-bold tw-flex tw-items-center tw-gap-2">
+   <span><span class="text green">+15</span> <span class="text red">-5</span></span>
+   <span class="diff-stats-bar">
+    <div class="diff-stats-add-bar" style="width: 75%"></div>
+   </span>
+  </span>
+ </div>
+ <div class="ui tabs divider"></div>
+</div>
+<div>
+ <div class="diff-detail-box diff-box">
+  <div class="tw-flex tw-items-center tw-flex-wrap tw-gap-2 tw-ml-0.5">
+    <button class="diff-toggle-file-tree-button not-mobile btn interact-fg" data-show-text="Show file tree" data-hide-text="Hide file tree">
+     <svg viewBox="0 0 16 16" class="icon tw-hidden svg octicon-sidebar-collapse" aria-hidden="true" width="20" height="20"></svg>
+     <svg viewBox="0 0 16 16" class="icon tw-hidden svg octicon-sidebar-expand" aria-hidden="true" width="20" height="20"></svg>
+    </button>
+    <div class="diff-detail-stats tw-flex tw-items-center tw-flex-wrap">
+     <svg viewBox="0 0 16 16" class="tw-mr-1 svg octicon-diff" aria-hidden="true" width="16" height="16"></svg><strong> 16 changed files</strong> with <strong>15 additions</strong> and <strong>5 deletions</strong>
+    </div>
+  </div>
+  <div class="diff-detail-actions button-row">
+    <div class="not-mobile tw-flex tw-items-center tw-flex-col tw-whitespace-nowrap tw-mr-1">
+     <label for="viewed-files-summary" id="viewed-files-summary-label" data-text-changed-template="%[1]d / %[2]d files viewed">
+      1 / 16 files viewed
+     </label>
+     <progress id="viewed-files-summary" value="1" max="16"></progress>
+    </div>
+<a class="ui tiny basic button" href="?style=split&amp;whitespace=show-all&amp;show-outdated=false" data-tooltip-content="Split view"><svg viewBox="0 0 16 16" class="svg gitea-split" aria-hidden="true" width="16" height="16"></svg></a>
+    <div id="diff-commit-select" data-issuelink="/dev/demo/pulls/1" data-queryparams="?style=unified&amp;whitespace=show-all&amp;show-outdated=false" data-filter_changes_by_commit="Filter by commit">
+    </div>
+    <div id="review-box">
+ <div>
+  <button class="ui tiny primary button tw-pr-1 tw-flex js-btn-review ">
+   Finish review
+   <span class="ui small label review-comments-counter" data-pending-comment-number="0">0</span>
+   <svg viewBox="0 0 16 16" class="dropdown icon svg octicon-triangle-down" aria-hidden="true" width="14" height="14"></svg>
+  </button>
+ </div>
+ <div class="review-box-panel tippy-target">
+  <div class="ui segment">
+  </div>
+ </div>
+</div>
+  </div>
+ </div>
+  <script id="diff-data-script" type="module">
+   const diffDataFiles = [{Name:"README.md",NameHash:"8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",Type: 2 ,IsBin: false ,Addition: 3 ,Deletion: 0 ,IsViewed: true },{Name:"docs\/guide\/intro.md",NameHash:"198b3d8df52a624974daeb0aff57d287369fd637",Type: 3 ,IsBin: false ,Addition: 0 ,Deletion: 1 ,IsViewed: false },{Name:"extern\/sub",NameHash:"59c860e89a013304a395d00695657d655d6ededb",Type: 3 ,IsBin: false ,Addition: 0 ,Deletion: 1 ,IsViewed: false },{Name:"many\/dir1\/file13.py",NameHash:"d92be50d204a37cb4b611cf98a844c4491d0cf43",Type: 2 ,IsBin: false ,Addition: 1 ,Deletion: 0 ,IsViewed: false },{Name:"many\/dir1\/file19.py",NameHash:"ad5e5950e36ca2bd0b0ed71db2a8689fb6c62ffa",Type: 2 ,IsBin: false ,Addition: 1 ,Deletion: 0 ,IsViewed: false },];
+   const diffData = {
+    isIncomplete:  true ,
+    tooManyFilesMessage: "Some files were not shown because too many files have changed in this diff",
+    binaryFileMessage: "BIN",
+    showMoreMessage: "Show more",
+    statisticsMessage: "%d changes: %d additions and %d deletions",
+    linkLoadMore: "?skip-to=many\/dir1\/file25.py&file-only=true",
+   };
+   let diffFileInfo = window.config.pageData.diffFileInfo || {
+    files:[],
+    fileTreeIsVisible: false,
+    fileListIsVisible: false,
+    isLoadingNewData: false,
+    selectedItem: '',
+   };
+   diffFileInfo = Object.assign(diffFileInfo, diffData);
+   diffFileInfo.files.push(...diffDataFiles);
+   window.config.pageData.diffFileInfo = diffFileInfo;
+  </script>
+ <div id="diff-container">
+   <div id="diff-file-tree" class="tw-hidden not-mobile"></div>
+  <div id="diff-content-container">
+   <div id="diff-file-boxes" class="sixteen wide column">
+     <div class="diff-file-box diff-box file-content tab-size-4 tw-mt-0" id="diff-8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d" data-old-filename="README.md" data-new-filename="README.md" data-folded="true">
+      <h4 class="diff-file-header sticky-2nd-row ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+       <div class="diff-file-name tw-flex tw-flex-1 tw-items-center tw-gap-1 tw-flex-wrap">
+        <button class="fold-file btn interact-bg tw-p-1">
+          <svg viewBox="0 0 16 16" class="svg octicon-chevron-right" aria-hidden="true" width="18" height="18"></svg>
+        </button>
+        <div class="tw-font-semibold tw-flex tw-items-center tw-font-mono">
+          3
+<span class="diff-stats-bar tw-mx-2" data-tooltip-content="3 changes: 3 additions and 0 deletions">
+ <div class="diff-stats-add-bar" style="width: 100%"></div>
+</span>
+        </div>
+        <span class="file tw-flex tw-items-center tw-font-mono tw-flex-1"><a class="muted file-link" title="README.md" href="#diff-8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d">README.md</a>
+          <button class="btn interact-fg tw-p-2" data-clipboard-text="README.md" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button>
+        </span>
+       </div>
+       <div class="diff-file-header-actions tw-flex tw-items-center button-row tw-flex-wrap">
+         <button class="ui basic tiny button unescape-button not-mobile">Unescape</button>
+         <button class="ui basic tiny button escape-button tw-hidden">Escape</button>
+          <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/src/commit/2433991e4e13a96d70973875d26c8aa2572290cd/README.md">View file</a>
+           <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/_edit/pr/README.md">Edit file</a>
+         <label data-link="/dev/demo/pulls/1/viewed-files" data-headcommit="2433991e4e13a96d70973875d26c8aa2572290cd" class="viewed-file-form unselectable viewed-file-checked-form">
+          <input type="checkbox" name="README.md" autocomplete="off" checked=""> Viewed
+         </label>
+       </div>
+      </h4>
+      <div class="diff-file-body ui attached unstackable table segment" data-folded="true">
+       <div id="diff-source-8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d" class="file-body file-code unicode-escaped code-diff code-diff-unified">
+       </div>
+      <div id="code-comments-2" class="field comment-code-cloud "></div></div>
+     </div>
+     <div class="diff-file-box diff-box file-content tab-size-4 tw-mt-0" id="diff-198b3d8df52a624974daeb0aff57d287369fd637" data-old-filename="docs/guide/intro.md" data-new-filename="docs/guide/intro.md">
+      <h4 class="diff-file-header sticky-2nd-row ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+       <div class="diff-file-name tw-flex tw-flex-1 tw-items-center tw-gap-1 tw-flex-wrap">
+        <button class="fold-file btn interact-bg tw-p-1">
+          <svg viewBox="0 0 16 16" class="svg octicon-chevron-down" aria-hidden="true" width="18" height="18"></svg>
+        </button>
+        <div class="tw-font-semibold tw-flex tw-items-center tw-font-mono">
+          1
+<span class="diff-stats-bar tw-mx-2" data-tooltip-content="1 changes: 0 additions and 1 deletions">
+ <div class="diff-stats-add-bar" style="width: 0%"></div>
+</span>
+        </div>
+        <span class="file tw-flex tw-items-center tw-font-mono tw-flex-1"><a class="muted file-link" title="docs/guide/intro.md" href="#diff-198b3d8df52a624974daeb0aff57d287369fd637">docs/guide/intro.md</a>
+          <button class="btn interact-fg tw-p-2" data-clipboard-text="docs/guide/intro.md" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button>
+        </span>
+       </div>
+       <div class="diff-file-header-actions tw-flex tw-items-center button-row tw-flex-wrap">
+         <button class="ui basic tiny button unescape-button not-mobile">Unescape</button>
+         <button class="ui basic tiny button escape-button tw-hidden">Escape</button>
+          <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/src/commit/9f7d4160cec0511b15010aec5647204a425113ca/docs/guide/intro.md">View file</a>
+         <label data-link="/dev/demo/pulls/1/viewed-files" data-headcommit="2433991e4e13a96d70973875d26c8aa2572290cd" class="viewed-file-form unselectable">
+          <input type="checkbox" name="docs/guide/intro.md" autocomplete="off"> Viewed
+         </label>
+       </div>
+      </h4>
+      <div class="diff-file-body ui attached unstackable table segment">
+       <div id="diff-source-198b3d8df52a624974daeb0aff57d287369fd637" class="file-body file-code unicode-escaped code-diff code-diff-unified">
+       </div>
+      </div>
+     </div>
+     <div class="diff-file-box diff-box file-content tab-size-4 tw-mt-0" id="diff-59c860e89a013304a395d00695657d655d6ededb" data-old-filename="extern/sub" data-new-filename="extern/sub">
+      <h4 class="diff-file-header sticky-2nd-row ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+       <div class="diff-file-name tw-flex tw-flex-1 tw-items-center tw-gap-1 tw-flex-wrap">
+        <button class="fold-file btn interact-bg tw-p-1">
+          <svg viewBox="0 0 16 16" class="svg octicon-chevron-down" aria-hidden="true" width="18" height="18"></svg>
+        </button>
+        <div class="tw-font-semibold tw-flex tw-items-center tw-font-mono">
+          1
+<span class="diff-stats-bar tw-mx-2" data-tooltip-content="1 changes: 0 additions and 1 deletions">
+ <div class="diff-stats-add-bar" style="width: 0%"></div>
+</span>
+        </div>
+        <span class="file tw-flex tw-items-center tw-font-mono tw-flex-1"><a class="muted file-link" title="extern/sub" href="#diff-59c860e89a013304a395d00695657d655d6ededb">extern/sub</a>
+          <button class="btn interact-fg tw-p-2" data-clipboard-text="extern/sub" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button>
+          <span class="ui label">vendored</span>
+        </span>
+       </div>
+       <div class="diff-file-header-actions tw-flex tw-items-center button-row tw-flex-wrap">
+         <label data-link="/dev/demo/pulls/1/viewed-files" data-headcommit="2433991e4e13a96d70973875d26c8aa2572290cd" class="viewed-file-form unselectable">
+          <input type="checkbox" name="extern/sub" autocomplete="off"> Viewed
+         </label>
+       </div>
+      </h4>
+      <div class="diff-file-body ui attached unstackable table segment">
+       <div id="diff-source-59c860e89a013304a395d00695657d655d6ededb" class="file-body file-code unicode-escaped code-diff code-diff-unified">
+       </div>
+      </div>
+     </div>
+     <div class="diff-file-box diff-box file-content tab-size-4 tw-mt-0" id="diff-d92be50d204a37cb4b611cf98a844c4491d0cf43" data-old-filename="many/dir1/file13.py" data-new-filename="many/dir1/file13.py">
+      <h4 class="diff-file-header sticky-2nd-row ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+       <div class="diff-file-name tw-flex tw-flex-1 tw-items-center tw-gap-1 tw-flex-wrap">
+        <button class="fold-file btn interact-bg tw-p-1">
+          <svg viewBox="0 0 16 16" class="svg octicon-chevron-down" aria-hidden="true" width="18" height="18"></svg>
+        </button>
+        <div class="tw-font-semibold tw-flex tw-items-center tw-font-mono">
+          1
+<span class="diff-stats-bar tw-mx-2" data-tooltip-content="1 changes: 1 additions and 0 deletions">
+ <div class="diff-stats-add-bar" style="width: 100%"></div>
+</span>
+        </div>
+        <span class="file tw-flex tw-items-center tw-font-mono tw-flex-1"><a class="muted file-link" title="many/dir1/file13.py" href="#diff-d92be50d204a37cb4b611cf98a844c4491d0cf43">many/dir1/file13.py</a>
+          <button class="btn interact-fg tw-p-2" data-clipboard-text="many/dir1/file13.py" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button>
+        </span>
+       </div>
+       <div class="diff-file-header-actions tw-flex tw-items-center button-row tw-flex-wrap">
+         <button class="ui basic tiny button unescape-button not-mobile">Unescape</button>
+         <button class="ui basic tiny button escape-button tw-hidden">Escape</button>
+          <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/src/commit/2433991e4e13a96d70973875d26c8aa2572290cd/many/dir1/file13.py">View file</a>
+           <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/_edit/pr/many/dir1/file13.py">Edit file</a>
+         <label data-link="/dev/demo/pulls/1/viewed-files" data-headcommit="2433991e4e13a96d70973875d26c8aa2572290cd" class="viewed-file-form unselectable">
+          <input type="checkbox" name="many/dir1/file13.py" autocomplete="off"> Viewed
+         </label>
+       </div>
+      </h4>
+      <div class="diff-file-body ui attached unstackable table segment">
+       <div id="diff-source-d92be50d204a37cb4b611cf98a844c4491d0cf43" class="file-body file-code unicode-escaped code-diff code-diff-unified">
+       </div>
+      </div>
+     </div>
+     <div class="diff-file-box diff-box file-content tab-size-4 tw-mt-0" id="diff-ad5e5950e36ca2bd0b0ed71db2a8689fb6c62ffa" data-old-filename="many/dir1/file19.py" data-new-filename="many/dir1/file19.py">
+      <h4 class="diff-file-header sticky-2nd-row ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between tw-flex-wrap">
+       <div class="diff-file-name tw-flex tw-flex-1 tw-items-center tw-gap-1 tw-flex-wrap">
+        <button class="fold-file btn interact-bg tw-p-1">
+          <svg viewBox="0 0 16 16" class="svg octicon-chevron-down" aria-hidden="true" width="18" height="18"></svg>
+        </button>
+        <div class="tw-font-semibold tw-flex tw-items-center tw-font-mono">
+          1
+<span class="diff-stats-bar tw-mx-2" data-tooltip-content="1 changes: 1 additions and 0 deletions">
+ <div class="diff-stats-add-bar" style="width: 100%"></div>
+</span>
+        </div>
+        <span class="file tw-flex tw-items-center tw-font-mono tw-flex-1"><a class="muted file-link" title="many/dir1/file19.py" href="#diff-ad5e5950e36ca2bd0b0ed71db2a8689fb6c62ffa">many/dir1/file19.py</a>
+          <button class="btn interact-fg tw-p-2" data-clipboard-text="many/dir1/file19.py" data-tooltip-content="Copy path"><svg viewBox="0 0 16 16" class="svg octicon-copy" aria-hidden="true" width="14" height="14"></svg></button>
+        </span>
+       </div>
+       <div class="diff-file-header-actions tw-flex tw-items-center button-row tw-flex-wrap">
+         <button class="ui basic tiny button unescape-button not-mobile">Unescape</button>
+         <button class="ui basic tiny button escape-button tw-hidden">Escape</button>
+          <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/src/commit/2433991e4e13a96d70973875d26c8aa2572290cd/many/dir1/file19.py">View file</a>
+           <a class="ui basic tiny button" rel="nofollow" href="/dev/demo/_edit/pr/many/dir1/file19.py">Edit file</a>
+         <label data-link="/dev/demo/pulls/1/viewed-files" data-headcommit="2433991e4e13a96d70973875d26c8aa2572290cd" class="viewed-file-form unselectable">
+          <input type="checkbox" name="many/dir1/file19.py" autocomplete="off"> Viewed
+         </label>
+       </div>
+      </h4>
+      <div class="diff-file-body ui attached unstackable table segment">
+       <div id="diff-source-ad5e5950e36ca2bd0b0ed71db2a8689fb6c62ffa" class="file-body file-code unicode-escaped code-diff code-diff-unified">
+       </div>
+      </div>
+     </div>
+     <div class="diff-file-box diff-box file-content tw-mt-2" id="diff-incomplete">
+      <h4 class="ui top attached header tw-font-normal tw-flex tw-items-center tw-justify-between">
+       Some files were not shown because too many files have changed in this diff
+       <a class="ui basic tiny button" id="diff-show-more-files" data-href="?skip-to=many%2fdir1%2ffile25.py&amp;file-only=true">Show more</a>
+      </h4>
+     </div>
+   </div>
+  </div>
+ </div>
+</div>
+ </div>
+</div>
+ </div>
+</body></html>

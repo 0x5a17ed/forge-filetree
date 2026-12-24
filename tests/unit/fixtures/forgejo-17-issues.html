@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="forgejo-auto"><head>
+ <title>Issues - dev/demo - Forgejo: Beyond coding. We forge.</title>
+<script>window.config = {
+  appUrl: 'http:\/\/localhost:3000\/',
+  appSubUrl: '',
+  assetUrlPrefix: '\/assets',
+};</script>
+</head>
+<body class="no-js" hx-swap="outerHTML" hx-ext="morph" hx-push-url="false">
+ <div class="full height">
+<div role="main" aria-label="Issues" class="page-content repository issue-list">
+ <div class="secondary-nav">
+ <div class="ui container">
+  <div class="repo-header">
+   <div class="flex-item tw-items-center">
+    <div class="flex-item-leading">
+ <svg viewBox="0 0 16 16" class="svg octicon-repo" aria-hidden="true" width="24" height="24"></svg>
+    </div>
+    <div class="flex-item-main">
+     <div class="flex-item-title tw-font-normal">
+      <a class="muted" href="/dev">dev</a>/<a class="muted tw-font-semibold" href="/dev/demo">demo</a>
+     </div>
+    </div>
+    <div class="flex-item-trailing">
+    </div>
+   </div>
+  </div>
+ </div>
+ <overflow-menu class="ui container secondary pointing tabular top attached borderless menu tw-pt-0 tw-my-0">
+ </overflow-menu>
+ <div class="ui tabs divider"></div>
+</div>
+ <div class="ui container">
+ <div id="flash-message" hx-swap-oob="true"></div>
+  <div class="list-header list-header-issues">
+   <div class="switch issue-list-navbar">
+ <a class="item" href="/dev/demo/labels">Labels</a>
+ <a class="item" href="/dev/demo/milestones">Milestones</a>
+</div>
+     <a class="primary button issue-list-new" href="/dev/demo/issues/new">New issue</a>
+  </div>
+  <div id="issue-filters" class="issue-list-toolbar">
+ <div class="issue-list-toolbar-left">
+  <div class="switch">
+ <a class="active item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=open&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="open-issue-count">
+   <svg viewBox="0 0 16 16" class="svg octicon-issue-opened" aria-hidden="true" width="16" height="16"></svg>
+  0&nbsp;Open
+ </a>
+ <a class="item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=closed&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="closed-issue-count">
+  <svg viewBox="0 0 16 16" class="svg octicon-issue-closed" aria-hidden="true" width="16" height="16"></svg>
+  0&nbsp;Closed
+ </a>
+  <a class="item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=all&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="all-issue-count">
+   <svg viewBox="0 0 16 16" class="svg octicon-eye" aria-hidden="true" width="16" height="16"></svg>
+   0&nbsp;All
+  </a>
+</div>
+ </div>
+ <div class="issue-list-toolbar-right">
+  <div class="ui secondary filter menu">
+  </div>
+ </div>
+</div>
+  <div id="issue-actions" class="issue-list-toolbar tw-hidden">
+   <div class="issue-list-toolbar-left">
+    <div class="switch">
+ <a class="active item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=open&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="open-issue-count">
+   <svg viewBox="0 0 16 16" class="svg octicon-issue-opened" aria-hidden="true" width="16" height="16"></svg>
+  0&nbsp;Open
+ </a>
+ <a class="item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=closed&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="closed-issue-count">
+  <svg viewBox="0 0 16 16" class="svg octicon-issue-closed" aria-hidden="true" width="16" height="16"></svg>
+  0&nbsp;Closed
+ </a>
+  <a class="item" href="?q=&amp;type=all&amp;sort=relevance&amp;state=all&amp;labels=&amp;milestone=0&amp;project=0&amp;assignee=0&amp;poster=0&amp;archived=false" data-test-name="all-issue-count">
+   <svg viewBox="0 0 16 16" class="svg octicon-eye" aria-hidden="true" width="16" height="16"></svg>
+   0&nbsp;All
+  </a>
+</div>
+   </div>
+   <div class="issue-list-toolbar-right">
+    <div class="ui secondary filter menu">
+   <button class="ui red basic button issue-action" data-action="close" data-url="/dev/demo/issues/status">Close</button>
+   <button class="ui red button issue-action" data-action="delete" data-url="/dev/demo/issues/delete">Delete</button>
+</div>
+<dialog id="delete-issues">
+ <article>
+  <div class="content">Confirm to delete all selected items?</div>
+  <div class="actions">
+   <button type="button" class="ui cancel button">Cancel</button>
+   <button class="ui primary button ok">Confirm</button>
+  </div>
+ </article>
+</dialog>
+   </div>
+  </div>
+  <div id="issue-list" class="flex-list">
+  <div class="tw-text-center tw-p-8">
+   <h3 class="tw-my-4">No results</h3>
+   <p class="tw-text-placeholder-text">Try adjusting your search filters.</p>
+  </div>
+</div>
+ </div>
+</div>
+ </div>
+</body></html>
