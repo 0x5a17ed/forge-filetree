@@ -297,6 +297,19 @@ describe('reviewing', () => {
     await sidebar.waitForRow('README.md', (row) => !row.isViewed);
   });
 
+  it('closes and opens all folders at once', async () => {
+    await sidebar.open(`${PULL}/files`);
+    await loadAllFiles();
+    await sidebar.clickButton('Collapse all folders');
+    expect(await listPaths()).toContain('many');
+    expect(await listPaths()).not.toContain('many/file1.py');
+
+    // A folder that is open already should not turn the next click around.
+    await sidebar.clickRow('src');
+    await sidebar.clickButton('Expand all folders');
+    expect(await listPaths()).toEqual(expect.arrayContaining(['many/file1.py', 'src/entry.ts']));
+  });
+
   it('shows the changes on the other pages of a pull request', async () => {
     await sidebar.open(PULL);
     await sidebar.clickRow('README.md');

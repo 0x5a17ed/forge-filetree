@@ -270,21 +270,13 @@ footer {
   min-height: 0;
 }
 
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 8px 8px 14px;
-}
-
 .filter {
   display: flex;
-  flex: 1;
+  flex: none;
   align-items: center;
   gap: 6px;
-  min-width: 0;
   height: 28px;
-  margin-right: 4px;
+  margin: 8px 14px 2px;
   padding: 0 4px 0 8px;
   border: 1px solid var(--field-border);
   border-radius: 4px;
@@ -310,14 +302,38 @@ footer {
   color: var(--muted);
 }
 
-.progress {
+/* Lines up with the filter above and with the header buttons on the right. */
+.toolbar {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px 0;
+  gap: 2px;
+  padding: 0 8px 4px 14px;
+}
+
+.toolbar-status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
+}
+
+.toolbar-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-right: 6px;
 }
 
 .progress progress {

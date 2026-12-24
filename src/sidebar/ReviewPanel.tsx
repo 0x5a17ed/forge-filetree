@@ -1,5 +1,4 @@
 import Check from 'lucide-solid/icons/check';
-import ChevronsDownUp from 'lucide-solid/icons/chevrons-down-up';
 import ChevronsUpDown from 'lucide-solid/icons/chevrons-up-down';
 import EyeOff from 'lucide-solid/icons/eye-off';
 import MessageSquare from 'lucide-solid/icons/message-square';
@@ -23,6 +22,7 @@ import { FilterBar } from './FilterBar';
 import { IconButton } from './IconButton';
 import { Notice } from './Notice';
 import { createTreeState } from './tree-state';
+import { TreeToolbar } from './TreeToolbar';
 import { TreeView } from './TreeView';
 
 export interface ReviewPanelProps {
@@ -77,7 +77,6 @@ function createFileInView(isActive: () => boolean): () => string | undefined {
 /** Shows the changed files of a pull request, a commit or a comparison. */
 export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
   const [areViewedHidden, setAreViewedHidden] = createSignal(false);
-  const [areAllOpen, setAreAllOpen] = createSignal(true);
   const isOnPage = (): boolean => props.diffLink === undefined;
 
   const filesByPath = createMemo(() => new Map(props.diff.files.map((file) => [file.path, file])));
@@ -134,11 +133,10 @@ export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
 
   return (
     <div class="panel">
-      <Show when={props.diff.isReviewable}>
-        <ReviewProgress viewed={viewedCount()} diff={props.diff} />
-      </Show>
-      <FilterBar tree={tree} onSubmit={openFirstMatch}>
+      <FilterBar tree={tree} onSubmit={openFirstMatch} />
+      <TreeToolbar tree={tree}>
         <Show when={props.diff.isReviewable}>
+          <ReviewProgress viewed={viewedCount()} diff={props.diff} />
           <IconButton
             label="Hide viewed files"
             isPressed={areViewedHidden()}
@@ -147,17 +145,10 @@ export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
             <EyeOff size={15} />
           </IconButton>
         </Show>
-        <IconButton
-          label={areAllOpen() ? 'Collapse all folders' : 'Expand all folders'}
-          onClick={() => {
-            tree.setAllExpanded(setAreAllOpen((previous) => !previous));
-          }}
-        >
-          <Show when={areAllOpen()} fallback={<ChevronsUpDown size={15} />}>
-            <ChevronsDownUp size={15} />
-          </Show>
+        <IconButton label="Expand all folders" onClick={tree.expandAll}>
+          <ChevronsUpDown size={15} />
         </IconButton>
-      </FilterBar>
+      </TreeToolbar>
       <Switch
         fallback={
           <TreeView
@@ -223,7 +214,7 @@ export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
 
 const ReviewProgress = (props: { readonly viewed: number; readonly diff: Diff }): JSX.Element => (
   <div class="progress">
-    <span>
+    <span class="toolbar-text">
       {props.viewed} of {describeFileCount(props.diff)} viewed
     </span>
     <progress value={props.viewed} max={props.diff.files.length} aria-label="Viewed files" />

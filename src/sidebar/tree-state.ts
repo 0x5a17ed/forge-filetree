@@ -26,8 +26,8 @@ export interface TreeState {
   readonly findFirstFile: () => TreeNode | undefined;
   readonly isExpanded: (directory: DirectoryNode) => boolean;
   readonly toggle: (directory: DirectoryNode) => void;
-  /** Opens or closes all directories at once. */
-  readonly setAllExpanded: (isOpen: boolean) => void;
+  readonly expandAll: () => void;
+  readonly collapseAll: () => void;
   /** Opens the directories that lead to a path, including the path itself if it is one. */
   readonly reveal: (path: RepoPath, options: { readonly isDirectory: boolean }) => void;
   readonly initialScroll: number | undefined;
@@ -84,8 +84,11 @@ export function createTreeState(options: TreeStateOptions): TreeState {
     toggle: (directory) => {
       updateExpansion((previous) => toggleExpansion(previous, directory.path));
     },
-    setAllExpanded: (isOpen) => {
-      updateExpansion(() => createExpansion(isOpen));
+    expandAll: () => {
+      updateExpansion(() => createExpansion(true));
+    },
+    collapseAll: () => {
+      updateExpansion(() => createExpansion(false));
     },
     reveal: (path, { isDirectory }) => {
       const directories = [...ancestorPaths(path), ...(isDirectory ? [path] : [])];

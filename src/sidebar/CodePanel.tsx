@@ -1,4 +1,3 @@
-import ChevronsDownUp from 'lucide-solid/icons/chevrons-down-up';
 import { type JSX, Match, Show, Switch } from 'solid-js';
 
 import type { DirectoryListing } from '../forge/directory-listing';
@@ -9,10 +8,10 @@ import type { Preferences } from '../settings/preferences';
 import type { TreeNode } from '../tree/node';
 import type { TreeRow } from '../tree/rows';
 import { FilterBar } from './FilterBar';
-import { IconButton } from './IconButton';
 import { FailureNotice, LoadingNotice, Notice } from './Notice';
 import { createRepositoryTree } from './repository-tree';
 import { createTreeState } from './tree-state';
+import { TreeToolbar } from './TreeToolbar';
 import { TreeView } from './TreeView';
 
 export interface CodePanelProps {
@@ -69,16 +68,8 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
 
   return (
     <div class="panel">
-      <FilterBar tree={tree} onSubmit={openFirstMatch}>
-        <IconButton
-          label="Collapse all folders"
-          onClick={() => {
-            tree.setAllExpanded(false);
-          }}
-        >
-          <ChevronsDownUp size={15} />
-        </IconButton>
-      </FilterBar>
+      <FilterBar tree={tree} onSubmit={openFirstMatch} />
+      <TreeToolbar tree={tree} />
       <Switch
         fallback={
           <TreeView
