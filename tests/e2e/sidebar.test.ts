@@ -102,6 +102,18 @@ describe('browsing', () => {
     await sidebar.waitFor('file page', async () => (await sidebar.path()).endsWith('/row.tsx'));
   });
 
+  it('opens and closes all folders at once', async () => {
+    await sidebar.open('/dev/demo');
+    await sidebar.waitForRow('README.md');
+    const closed = await listPaths();
+    await sidebar.clickButton('Expand all folders');
+    expect(await listPaths()).toEqual(
+      expect.arrayContaining(['src/components/tree/row.tsx', 'many/file12.py']),
+    );
+    await sidebar.clickButton('Collapse all folders');
+    expect(await listPaths()).toEqual(closed);
+  });
+
   it('works with the keyboard', async () => {
     await sidebar.open('/dev/demo');
     await sidebar.waitForRow('.github/workflows');
@@ -208,6 +220,16 @@ describe('browsing a forge that withholds the list of files', () => {
     await restricted.clickRow('src/components');
     await restricted.waitForRow('src/components/button.tsx');
     expect(await restricted.text('.panel-hint')).toContain('does not provide a list of all files');
+  });
+
+  it('does not open all folders at once', async () => {
+    await restricted.open('/dev/demo');
+    await restricted.waitForRow('README.md');
+    const paths = (await restricted.rows()).map(({ path }) => path);
+    await restricted.clickButton('Expand all folders');
+    expect((await restricted.rows()).map(({ path }) => path)).toEqual(paths);
+    const button = await restricted.find("button[aria-label='Expand all folders']");
+    expect(await button.getAttribute('title')).toContain('only lists the folders that you open');
   });
 
   it('shows the way to the current file', async () => {

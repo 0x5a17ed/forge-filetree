@@ -10,6 +10,7 @@ While you browse a repository, the sidebar offers the following:
 - A filter that finds files by any part of their path. Separate several terms with spaces.
 - Icons for file types and folders.
 - Folders that only contain another folder appear as a single row.
+- Buttons that expand or collapse all folders at once.
 - Names that are too long for the sidebar appear in full when you point at them.
 
 When you open a pull request, a commit, or a comparison, the sidebar shows the changes instead:
@@ -84,6 +85,7 @@ Your browser stores the settings and the width of the sidebar. The state of the 
 
 - Forgejo leaves vendored files, such as the contents of `vendor` and `dist`, out of its list of files. The tree shows them, but the filter only finds them after you have opened their folder.
 - Some forges withhold the list of files, for example to keep crawlers out. The tree then loads each folder when you open it, and the filter only finds files in those folders. The sidebar tells you when this is the case.
+- You cannot expand all folders at once in repositories with more than 500 folders, or when the forge withholds the list of files. The forge has to deliver a page for each open folder that comes into view.
 - Forgejo 15 only names the changed files that the page has loaded. The sidebar shows a number such as `5+` and offers to load more.
 
 ## Develop the extension

@@ -1,6 +1,7 @@
 import { type Accessor, batch, createMemo, createSignal } from 'solid-js';
 
 import { ancestorPaths, type RepoPath } from '../forge/paths';
+import { listDirectories } from '../tree/directories';
 import type { TreeEntry } from '../tree/entry';
 import { createExpansion, expandAll, isExpanded, toggleExpansion } from '../tree/expansion';
 import { filterEntries, type FilterTerms, findFirstFile, parseFilter } from '../tree/filter';
@@ -26,6 +27,8 @@ export interface TreeState {
   readonly findFirstFile: () => TreeNode | undefined;
   readonly isExpanded: (directory: DirectoryNode) => boolean;
   readonly toggle: (directory: DirectoryNode) => void;
+  /** The number of directories, no matter whether the filter hides them. */
+  readonly directoryCount: Accessor<number>;
   readonly expandAll: () => void;
   readonly collapseAll: () => void;
   /** Opens the directories that lead to a path, including the path itself if it is one. */
@@ -52,6 +55,7 @@ export function createTreeState(options: TreeStateOptions): TreeState {
       mergeDirectories: options.mergeDirectories(),
     }),
   );
+  const directories = createMemo(() => listDirectories(options.entries()));
   const isNodeExpanded = (directory: DirectoryNode): boolean =>
     isExpanded(isFiltered() ? filterExpansion() : expansion(), directory.path);
   const rows = createMemo(() =>
@@ -84,8 +88,14 @@ export function createTreeState(options: TreeStateOptions): TreeState {
     toggle: (directory) => {
       updateExpansion((previous) => toggleExpansion(previous, directory.path));
     },
+    directoryCount: () => directories().size,
     expandAll: () => {
-      updateExpansion(() => createExpansion(true));
+      // Directories that turn up later follow the default of the tree. Opening them as well could
+      // go on without an end in a repository, because each of them can reveal further ones.
+      const isOpenEnded = options.isOpenByDefault || isFiltered();
+      updateExpansion((previous) =>
+        isOpenEnded ? createExpansion(true) : expandAll(previous, [...directories()]),
+      );
     },
     collapseAll: () => {
       updateExpansion(() => createExpansion(false));

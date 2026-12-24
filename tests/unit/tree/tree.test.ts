@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toRepoPath } from '../../../src/forge/paths';
+import { listDirectories } from '../../../src/tree/directories';
 import type { TreeEntry } from '../../../src/tree/entry';
 import {
   createExpansion,
@@ -26,6 +27,24 @@ const draw = (nodes: readonly TreeNode[]): string[] =>
   listRows(nodes, { isExpanded: () => true }).map((row) =>
     isPlaceholder(row) ? row.kind : `${'  '.repeat(row.depth)}${row.label}`,
   );
+
+describe('listDirectories', () => {
+  it('finds the directories that paths imply and the ones that are listed', () => {
+    const entries: TreeEntry[] = [
+      ...files('README.md', 'src/a.ts', 'src/ui/button/b.ts'),
+      { path: toRepoPath('vendor/lib'), kind: 'directory' },
+      { path: toRepoPath('extern/sub'), kind: 'submodule' },
+    ];
+    expect([...listDirectories(entries)].sort()).toEqual([
+      'extern',
+      'src',
+      'src/ui',
+      'src/ui/button',
+      'vendor',
+      'vendor/lib',
+    ]);
+  });
+});
 
 describe('buildTree', () => {
   it('shows directories first and sorts by name with natural numbers', () => {

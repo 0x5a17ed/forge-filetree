@@ -1,5 +1,4 @@
 import Check from 'lucide-solid/icons/check';
-import ChevronsUpDown from 'lucide-solid/icons/chevrons-up-down';
 import EyeOff from 'lucide-solid/icons/eye-off';
 import MessageSquare from 'lucide-solid/icons/message-square';
 import {
@@ -145,9 +144,6 @@ export function ReviewPanel(props: ReviewPanelProps): JSX.Element {
             <EyeOff size={15} />
           </IconButton>
         </Show>
-        <IconButton label="Expand all folders" onClick={tree.expandAll}>
-          <ChevronsUpDown size={15} />
-        </IconButton>
       </TreeToolbar>
       <Switch
         fallback={

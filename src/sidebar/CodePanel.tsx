@@ -14,6 +14,12 @@ import { createTreeState } from './tree-state';
 import { TreeToolbar } from './TreeToolbar';
 import { TreeView } from './TreeView';
 
+/**
+ * The forge has to deliver a page for every open directory that comes into view. This keeps a quick
+ * scroll through a completely open tree from causing thousands of requests.
+ */
+const MAX_DIRECTORIES_TO_EXPAND = 500;
+
 export interface CodePanelProps {
   readonly repository: RepositoryLink;
   readonly gitRef: GitRef;
@@ -56,6 +62,15 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
     if (link) location.assign(link);
   };
 
+  const findExpandObstacle = (): string | undefined => {
+    // The filter works with what is known already and causes no requests.
+    if (tree.isFiltered()) return undefined;
+    if (contents.isPartial()) return 'This forge only lists the folders that you open.';
+    return tree.directoryCount() > MAX_DIRECTORIES_TO_EXPAND
+      ? 'This repository has too many folders to expand all of them.'
+      : undefined;
+  };
+
   const completeOpenDirectories = (rows: readonly TreeRow[]): void => {
     if (tree.isFiltered()) return;
     rows
@@ -69,7 +84,7 @@ export function CodePanel(props: CodePanelProps): JSX.Element {
   return (
     <div class="panel">
       <FilterBar tree={tree} onSubmit={openFirstMatch} />
-      <TreeToolbar tree={tree} />
+      <TreeToolbar tree={tree} expandObstacle={findExpandObstacle()} />
       <Switch
         fallback={
           <TreeView
