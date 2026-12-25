@@ -135,16 +135,54 @@ The **About** view lists every package that ends up in the extension. When this 
 
 The unit tests use trimmed pages of real Forgejo servers in `tests/unit/fixtures`.
 
-### Package a release
+### Publish a release
 
-Create the archives for the extension stores:
+The **Release** workflow tests a tagged version, packages it for Firefox, and submits it to [addons.mozilla.org](https://addons.mozilla.org). It updates an existing listing and cannot create one, so submit the first version by hand with the texts in [store/listing.md](store/listing.md).
 
-```sh
-npm run zip          # Chromium
-npm run zip:firefox  # Firefox, including an archive with the source code
-```
+Before the first run, give the workflow access to the listing:
 
-The archives appear in the `.output` folder.
+1. On addons.mozilla.org, [create API credentials](https://addons.mozilla.org/developers/addon/api/key/).
+2. In the settings of the GitHub repository, create an environment with the name `firefox-add-ons`.
+3. Under **Deployment branches and tags**, add a rule that only allows tags that match `v*`. The credentials act for your whole Mozilla account, and this keeps them away from other workflows.
+4. Add the credentials to the environment as the secrets `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
+
+To publish a version, do the following:
+
+1. On the `main` branch, raise the version. This also creates a commit and a tag:
+
+   ```sh
+   npm version minor
+   ```
+
+2. Push the commit and the tag:
+
+   ```sh
+   git push --follow-tags
+   ```
+
+The workflow succeeds as soon as Mozilla has received the version. The version appears in the listing after Mozilla has approved it.
+
+To create the archives yourself, run `npm run zip:firefox` for Firefox or `npm run zip` for Chromium. They appear in the `.output` folder.
+
+### Reproduce a release
+
+Anyone can check that a release for Firefox matches its source code. Releases are built on Ubuntu 24.04 with Node.js 24.14.0 and npm 11.9.0, which comes with this version of Node.js.
+
+1. Extract the source archive, or check out the tag of the release.
+2. In that folder, install the dependencies and build the extension:
+
+   ```sh
+   npm ci
+   npm run build:firefox
+   ```
+
+3. Extract the extension to another folder, and compare it with the result:
+
+   ```sh
+   diff --recursive EXTENSION_FOLDER .output/firefox-mv3
+   ```
+
+   Replace `EXTENSION_FOLDER` with the path of the extracted extension. If the files are identical, the command prints nothing.
 
 ## Licence
 

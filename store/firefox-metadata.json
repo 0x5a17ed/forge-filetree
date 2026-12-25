@@ -1,0 +1,5 @@
+{
+  "version": {
+    "approval_notes": "BUILD\nThe section \"Reproduce a release\" of README.md in the source archive lists the tools and the commands. The result is identical to the uploaded files.\n\nTEST\nNo account is necessary. Open https://codeberg.org/forgejo/forgejo and the file tree appears on the left. To see the review features, open the tab \"Files changed\" of any pull request there.\n\nPERMISSIONS\nThe extension runs on codeberg.org by default. Other forges are self-hosted and have arbitrary addresses, so the host permissions for them are optional. The extension only asks for a single host, and only when the user adds that forge.\n\nLINTER WARNINGS\nBoth warnings about innerHTML come from the template function of the Solid framework. It only receives fixed markup that the compiler creates during the build. The code of the extension does not use innerHTML."
+  }
+}
