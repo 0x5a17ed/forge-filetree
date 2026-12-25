@@ -120,6 +120,8 @@ describe('browsing', () => {
     await window.setRect({ width: size.width, height: 600 });
     await sidebar.open('/dev/demo/src/branch/main/README.md');
     await sidebar.waitForRow('README.md', (row) => row.isCurrent);
+    // Vendored folders arrive later than the other files and move the rows below them.
+    await sidebar.waitForRow('.github/workflows');
     const { top } = await sidebar.edges(".row[data-path='many']");
     await sidebar.clickRow('many');
     await sidebar.waitForRow('many/file1.py');
