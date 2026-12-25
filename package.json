@@ -5,6 +5,12 @@
   "description": "A file tree sidebar for browsing repositories and reviewing pull requests on Forgejo forges.",
   "license": "MIT-0",
   "author": "Arthur Skowronek (0x5a17ed) <0x5a17ed@mailbox.org>",
+  "homepage": "https://github.com/0x5a17ed/forge-filetree",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x5a17ed/forge-filetree.git"
+  },
+  "bugs": "https://github.com/0x5a17ed/forge-filetree/issues",
   "type": "module",
   "engines": {
     "node": ">=22.12"
