@@ -75,6 +75,7 @@ export default defineConfig({
       'eslint.config.mjs',
       'package.json',
       'package-lock.json',
+      '.node-version',
       'tsconfig.json',
       'README.md',
       'LICENSE',
