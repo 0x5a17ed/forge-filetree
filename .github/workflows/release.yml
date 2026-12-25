@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Unlike the default, this also stops when a command in a pipe fails.
+    shell: bash
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/check.yml
+
+  package:
+    name: Package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Compare the tag with the version of the package
+        run: |
+          expected="v$(node --print 'require("./package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match $expected from package.json"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run zip:firefox
+      # Mozilla rejects a version if its reviewers cannot build the same files from the source code.
+      - name: Rebuild the extension from the source archive
+        run: |
+          unzip -q .output/*-firefox.zip -d "$RUNNER_TEMP/extension"
+          unzip -q .output/*-sources.zip -d "$RUNNER_TEMP/sources"
+          cd "$RUNNER_TEMP/sources"
+          npm ci
+          npm run build:firefox
+          diff --recursive "$RUNNER_TEMP/extension" .output/firefox-mv3
+      - uses: ./.github/actions/install-wandelzeug
+      # Mozilla only documents Markdown for the description, so the notes are plain text. Their
+      # first two lines repeat the version, which the listing shows anyway.
+      - name: Add the release notes to the notes for the reviewers
+        run: |
+          notes="$(wlz notes "${GITHUB_REF_NAME#v}" --format tag | tail --lines=+3)"
+          jq --arg notes "$notes" '.version.release_notes = { "en-US": $notes }' \
+            store/firefox-metadata.json > .output/firefox-metadata.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firefox
+          path: |
+            .output/*.zip
+            .output/firefox-metadata.json
+          # Everything in the .output folder counts as hidden.
+          include-hidden-files: true
+          if-no-files-found: error
+
+  submit:
+    name: Submit to Mozilla
+    needs: [check, package]
+    # Mozilla only takes further versions this way. The first one has to create the listing.
+    if: vars.SUBMIT_TO_MOZILLA == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Only this job can read the key. It acts for the whole Mozilla account.
+    environment: firefox-add-ons
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firefox
+          path: .output
+      - name: Submit the new version
+        run: >-
+          npx wxt submit
+          --firefox-zip .output/*-firefox.zip
+          --firefox-sources-zip .output/*-sources.zip
+          --firefox-amo-metadata-file .output/firefox-metadata.json
+        env:
+          FIREFOX_EXTENSION_ID: forge-filetree@0x5a17ed.dev
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}

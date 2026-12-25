@@ -1,0 +1,10 @@
+.output/
+.wxt/
+node_modules/
+package-lock.json
+src/file-icons/theme.json
+LICENSE
+tests/unit/fixtures/
+AUTHORS
+.changes/
+CHANGELOG.md

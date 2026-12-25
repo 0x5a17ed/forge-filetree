@@ -1,0 +1,134 @@
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.options header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.options h1 {
+  font-size: 22px;
+}
+
+.version {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.options h2 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.forges {
+  margin: 12px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  list-style: none;
+}
+
+.forges li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 14px;
+}
+
+.forges li + li {
+  border-top: 1px solid var(--border);
+}
+
+.forge-name {
+  overflow-wrap: anywhere;
+}
+
+.add-forge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-forge input {
+  flex: 1;
+  min-width: 200px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.add-forge .error {
+  flex-basis: 100%;
+  color: var(--red);
+}
+
+.licence {
+  border-bottom: 1px solid var(--border);
+}
+
+.licence summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 10px 4px;
+  cursor: pointer;
+}
+
+/* Replaces the marker of the browser, which does not appear in a flexible box. */
+.licence summary::before {
+  content: '';
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 2px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+
+.licence[open] summary::before {
+  rotate: 135deg;
+}
+
+.licence summary:hover {
+  background: var(--hover);
+}
+
+.software-name {
+  font-weight: 500;
+}
+
+.licence-name {
+  margin-left: auto;
+}
+
+.licence > a {
+  overflow-wrap: anywhere;
+}
+
+.licence pre {
+  max-height: 420px;
+  margin: 8px 0 14px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  /* Licences use lines of up to 80 characters, which have to fit. */
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow: auto;
+}

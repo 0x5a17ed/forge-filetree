@@ -1,0 +1,751 @@
+/*
+ * The colours come from the theme of the forge. Custom properties reach into the shadow root, so
+ * the sidebar follows every theme that a forge offers. The fallbacks only matter for themes that
+ * leave a colour out.
+ */
+:host {
+  --row-height: 26px;
+  --background: var(--color-box-body, #fafafa);
+  --background-strong: var(--color-body, #fff);
+  --text: var(--color-text, #27272a);
+  --muted: var(--color-text-light-2, #71717a);
+  --border: var(--color-secondary, #e4e4e7);
+  --hover: var(--color-hover, #e4e4e4aa);
+  --selected: var(--color-active, #e2e2e5);
+  --accent: var(--color-primary, #c2410c);
+  --track: var(--color-text-light-3, #a1a1aa);
+  --field: var(--color-input-background, #fff);
+  --field-border: var(--color-input-border, #d4d4d8);
+  --green: var(--color-green, #15803d);
+  --red: var(--color-red, #dc2626);
+  --yellow: var(--color-yellow, #ca8a04);
+  --teal: var(--color-teal, #0d9488);
+  --shadow: var(--color-shadow, rgb(0 0 0 / 15%));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+svg {
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Frame */
+
+/* The host element cannot set these. WXT resets it with higher priority. */
+.edge-button,
+.sidebar {
+  color: var(--text);
+  font: 13px/1.4 var(--fonts-regular, system-ui, sans-serif);
+}
+
+:host(.invisible) :is(.edge-button, .sidebar) {
+  visibility: hidden;
+}
+
+.edge-button {
+  position: fixed;
+  inset: 72px auto auto 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--background);
+  box-shadow: 0 1px 4px var(--shadow);
+  color: var(--muted);
+}
+
+.edge-button:hover {
+  color: var(--accent);
+}
+
+.sidebar {
+  --width: min(var(--chosen-width), 100vw);
+
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: var(--width);
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+
+.sidebar.floating {
+  box-shadow: 0 0 24px var(--shadow);
+}
+
+.resize-handle {
+  position: absolute;
+  inset: 0 -4px 0 auto;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  transition: background-color 120ms 80ms;
+}
+
+.resize-handle:hover::after,
+.resize-handle:active::after,
+.resize-handle:focus-visible::after {
+  background: var(--accent);
+}
+
+.resize-handle:focus-visible {
+  outline: none;
+}
+
+/* Header and footer */
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 8px 0 14px;
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.title .separator {
+  margin: 0 3px;
+  color: var(--muted);
+}
+
+.title .repository {
+  font-weight: 600;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 14px 8px;
+  color: var(--muted);
+}
+
+.subject:hover {
+  color: var(--accent);
+}
+
+.subject .number {
+  flex: none;
+}
+
+.subject-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.icon-button.small {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-button:hover:not([aria-disabled='true']) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.icon-button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.icon-button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  margin-bottom: -1px;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.tabs button:hover:enabled {
+  color: var(--text);
+}
+
+.tabs button[aria-selected='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tabs button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.count {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--selected);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Panel */
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.filter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 8px 14px 2px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--muted);
+}
+
+.filter:focus-within {
+  border-color: var(--accent);
+}
+
+.filter-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  outline: none;
+}
+
+.filter-input::placeholder {
+  color: var(--muted);
+}
+
+/* Lines up with the filter above and with the header buttons on the right. */
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  container-type: inline-size;
+  padding: 0 8px 4px 14px;
+}
+
+.toolbar-status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.toolbar-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-right: 6px;
+}
+
+.progress progress {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--selected);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--selected);
+}
+
+.progress progress::-webkit-progress-value {
+  background: var(--green);
+}
+
+.progress progress::-moz-progress-bar {
+  background: var(--green);
+}
+
+/* The numbers tell more than the bar when there is no space for both. */
+@container (max-width: 230px) {
+  .progress {
+    margin-right: 0;
+  }
+
+  .progress progress {
+    display: none;
+  }
+}
+
+.panel-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.panel-hint a,
+.text-button {
+  color: var(--accent);
+}
+
+.panel-hint a:hover,
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.notice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--muted);
+}
+
+.button {
+  padding: 5px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
+.settings {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 14px;
+}
+
+.settings h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Tree */
+
+/* Cuts off what leaves the tree at the top or bottom. Full names may leave it to the right. */
+.tree-frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: visible clip;
+}
+
+.tree {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  user-select: none;
+  scrollbar-color: var(--track) transparent;
+  scrollbar-width: thin;
+}
+
+.tree-canvas {
+  overflow: hidden;
+}
+
+.row {
+  --indent: calc(var(--depth) * 14px);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--row-height);
+  padding: 0 8px 0 calc(var(--indent) + 8px);
+}
+
+/* One line per level, right below the arrow of the directory it belongs to. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 15px;
+  width: var(--indent);
+  background: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px 14px);
+  pointer-events: none;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row.current {
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.row.current::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+.tree:focus-visible .row.active {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.twisty {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  color: var(--muted);
+  transition: rotate 100ms;
+}
+
+.twisty.open {
+  rotate: 90deg;
+}
+
+.row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  margin: 0 6px 0 2px;
+  color: var(--muted);
+}
+
+.row-link {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+/* Makes the whole row clickable, not only its text. */
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.row-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Takes the place of a name that is too long and extends the sidebar as far as necessary. */
+.full-name {
+  /* The distance from the name to the border of the sidebar. */
+  --edge: calc(var(--width) - 1px - var(--start));
+
+  position: absolute;
+  left: var(--start);
+  z-index: 1;
+  min-width: var(--edge);
+  max-width: calc(100vw - var(--start) - 8px);
+  height: var(--row-height);
+  padding-right: 10px;
+  /* The colour of the row can be translucent, but nothing may shine through here. */
+  background: linear-gradient(var(--hover), var(--hover)), var(--background);
+  line-height: var(--row-height);
+  pointer-events: none;
+}
+
+.full-name.current {
+  background: linear-gradient(var(--selected), var(--selected)), var(--background);
+  font-weight: 600;
+}
+
+/*
+ * Leads the border of the sidebar around the part that sticks out. The border of the sidebar itself
+ * would be too faint next to the background of the row in dark themes.
+ */
+.full-name::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 var(--edge);
+  border: 1px solid var(--field-border);
+  border-left: 0;
+}
+
+.row-label mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+}
+
+.row-action {
+  position: relative;
+  z-index: 1;
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 4px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.row:hover .row-action {
+  display: grid;
+}
+
+.row-action:hover {
+  color: var(--accent);
+}
+
+.placeholder {
+  gap: 8px;
+  padding-left: calc(var(--indent) + 32px);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Changes */
+
+.change {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.additions {
+  color: var(--green);
+}
+
+.deletions {
+  color: var(--red);
+}
+
+.conversations {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+}
+
+.badge {
+  width: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.badge.added,
+.badge.copied {
+  color: var(--green);
+}
+
+.badge.modified {
+  color: var(--yellow);
+}
+
+.badge.deleted {
+  color: var(--red);
+}
+
+.badge.renamed {
+  color: var(--teal);
+}
+
+.viewed {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  background: var(--field);
+  color: transparent;
+}
+
+.viewed:hover {
+  border-color: var(--accent);
+}
+
+.viewed[aria-checked='true'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.row:has(.viewed[aria-checked='true']) .row-link {
+  opacity: 0.6;
+}
+
+/* Loading */
+
+.skeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  opacity: 0;
+  /* Most trees arrive before this shows up, which keeps the sidebar calm. */
+  animation: appear 200ms 250ms forwards;
+}
+
+.skeleton span {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--selected);
+}
+
+.skeleton span:nth-child(1) {
+  width: 55%;
+}
+
+.skeleton span:nth-child(2) {
+  width: 70%;
+  margin-left: 16px;
+}
+
+.skeleton span:nth-child(3) {
+  width: 45%;
+  margin-left: 16px;
+}
+
+.skeleton span:nth-child(4) {
+  width: 60%;
+}
+
+.skeleton span:nth-child(5) {
+  width: 35%;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twisty,
+  .resize-handle::after {
+    transition: none;
+  }
+}
+
+@media print {
+  .sidebar,
+  .edge-button {
+    display: none;
+  }
+}

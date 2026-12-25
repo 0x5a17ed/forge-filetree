@@ -1,0 +1,69 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The release runs the same checks.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint:firefox
+
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The comparison with the target branch needs the history of both.
+          fetch-depth: 0
+      - uses: ./.github/actions/install-wandelzeug
+      - run: wlz check
+      - name: Require a change file
+        if: github.event_name == 'pull_request'
+        run: wlz check --since "origin/$GITHUB_BASE_REF"
+
+  browsers:
+    name: Browsers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Ubuntu only lets known programs create the namespaces that the sandbox of Chromium needs.
+      # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+      - name: Allow the sandbox of Chromium
+        run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm run test:e2e
+        env:
+          CHROME_BINARY: /usr/bin/chromium
+          CHROMEDRIVER: /usr/bin/chromedriver
+          FIREFOX_BINARY: /usr/bin/firefox
+          GECKODRIVER: /usr/bin/geckodriver
+          CONTAINER_ENGINE: docker
