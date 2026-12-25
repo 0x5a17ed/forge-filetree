@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    # Unlike the default, this also stops when a command in a pipe fails.
+    shell: bash
+
 jobs:
   check:
     name: Check
@@ -41,10 +46,20 @@ jobs:
           npm ci
           npm run build:firefox
           diff --recursive "$RUNNER_TEMP/extension" .output/firefox-mv3
+      - uses: ./.github/actions/install-wandelzeug
+      # Mozilla only documents Markdown for the description, so the notes are plain text. Their
+      # first two lines repeat the version, which the listing shows anyway.
+      - name: Add the release notes to the notes for the reviewers
+        run: |
+          notes="$(wlz notes "${GITHUB_REF_NAME#v}" --format tag | tail --lines=+3)"
+          jq --arg notes "$notes" '.version.release_notes = { "en-US": $notes }' \
+            store/firefox-metadata.json > .output/firefox-metadata.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firefox
-          path: .output/*.zip
+          path: |
+            .output/*.zip
+            .output/firefox-metadata.json
           # Everything in the .output folder counts as hidden.
           include-hidden-files: true
           if-no-files-found: error
@@ -52,6 +67,8 @@ jobs:
   submit:
     name: Submit to Mozilla
     needs: [check, package]
+    # Mozilla only takes further versions this way. The first one has to create the listing.
+    if: vars.SUBMIT_TO_MOZILLA == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Only this job can read the key. It acts for the whole Mozilla account.
@@ -73,7 +90,7 @@ jobs:
           npx wxt submit
           --firefox-zip .output/*-firefox.zip
           --firefox-sources-zip .output/*-sources.zip
-          --firefox-amo-metadata-file store/firefox-metadata.json
+          --firefox-amo-metadata-file .output/firefox-metadata.json
         env:
           FIREFOX_EXTENSION_ID: forge-filetree@0x5a17ed.dev
           FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}

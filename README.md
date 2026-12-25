@@ -153,32 +153,42 @@ Every pull request needs one of the two.
 
 ### Publish a release
 
-The **Release** workflow tests a tagged version, packages it for Firefox, and submits it to [addons.mozilla.org](https://addons.mozilla.org). It updates an existing listing and cannot create one, so submit the first version by hand with the texts in [store/listing.md](store/listing.md).
+Releases need the `wlz` command and [the `frz` command of freigabezeug](https://github.com/pkgshed/freigabezeug#install).
 
-Before the first run, give the workflow access to the listing:
-
-1. On addons.mozilla.org, [create API credentials](https://addons.mozilla.org/developers/addon/api/key/).
-2. In the settings of the GitHub repository, create an environment with the name `firefox-add-ons`.
-3. Under **Deployment branches and tags**, add a rule that only allows tags that match `v*`. The credentials act for your whole Mozilla account, and this keeps them away from other workflows.
-4. Add the credentials to the environment as the secrets `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
-
-To publish a version, do the following:
-
-1. On the `main` branch, raise the version. This also creates a commit and a tag:
+1. On the `main` branch, look at the version that the recorded changes lead to:
 
    ```sh
-   npm version minor
+   frz plan
    ```
 
-2. Push the commit and the tag:
+2. Create the release. This moves the changes to the changelog, raises the version of the package, and creates a commit and a tag:
+
+   ```sh
+   frz release
+   ```
+
+3. Push the commit and the tag:
 
    ```sh
    git push --follow-tags
    ```
 
-The workflow succeeds as soon as Mozilla has received the version. The version appears in the listing after Mozilla has approved it.
+The **Release** workflow on GitHub then tests the version and packages it for Firefox. You find the archives in the `firefox` artifact of the workflow run. When the workflow is connected to Mozilla, it also submits the version to [addons.mozilla.org](https://addons.mozilla.org), where it appears after Mozilla has approved it.
 
 To create the archives yourself, run `npm run zip:firefox` for Firefox or `npm run zip` for Chromium. They appear in the `.output` folder.
+
+### Connect the workflow to Mozilla
+
+The workflow can only add versions to an existing listing, so the first version needs some work by hand:
+
+1. In the [Developer Hub](https://addons.mozilla.org/developers/), submit the archives from the `firefox` artifact. Take the texts and pictures from [store/listing.md](store/listing.md).
+2. [Create API credentials](https://addons.mozilla.org/developers/addon/api/key/).
+3. In the settings of the GitHub repository, create an environment with the name `firefox-add-ons`.
+4. Under **Deployment branches and tags**, add a rule that only allows tags that match `v*`. The credentials act for your whole Mozilla account, and this keeps them away from other workflows.
+5. Add the credentials to the environment as the secrets `FIREFOX_JWT_ISSUER` and `FIREFOX_JWT_SECRET`.
+6. Create a repository variable for GitHub Actions with the name `SUBMIT_TO_MOZILLA` and the value `true`.
+
+From then on, the workflow submits every version that you release.
 
 ### Reproduce a release
 
