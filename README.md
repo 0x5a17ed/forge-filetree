@@ -135,6 +135,22 @@ The **About** view lists every package that ends up in the extension. When this 
 
 The unit tests use trimmed pages of real Forgejo servers in `tests/unit/fixtures`.
 
+### Record a change
+
+The [changelog](CHANGELOG.md) consists of small change files, which [wandelzeug](https://github.com/pkgshed/wandelzeug) collects for each release. After you [install its `wlz` command](https://github.com/pkgshed/wandelzeug#install), record every change that users notice, and commit the change file together with the change:
+
+```sh
+wlz new
+```
+
+If users do not notice your change, record that instead:
+
+```sh
+wlz new --empty
+```
+
+Every pull request needs one of the two.
+
 ### Publish a release
 
 The **Release** workflow tests a tagged version, packages it for Firefox, and submits it to [addons.mozilla.org](https://addons.mozilla.org). It updates an existing listing and cannot create one, so submit the first version by hand with the texts in [store/listing.md](store/listing.md).

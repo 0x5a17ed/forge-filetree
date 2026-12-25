@@ -27,6 +27,22 @@ jobs:
       - run: npm run check
       - run: npm run lint:firefox
 
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The comparison with the target branch needs the history of both.
+          fetch-depth: 0
+      - uses: ./.github/actions/install-wandelzeug
+      - run: wlz check
+      - name: Require a change file
+        if: github.event_name == 'pull_request'
+        run: wlz check --since "origin/$GITHUB_BASE_REF"
+
   browsers:
     name: Browsers
     runs-on: ubuntu-24.04

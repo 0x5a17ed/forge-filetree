@@ -1,0 +1,19 @@
+name: Install wandelzeug
+description: Installs the wlz command, which manages the changelog.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 0.5.0
+        CHECKSUM: ce49de32f21554cfbc369c7ecc5faecb9c38974fd6db47cf95a96227b06eb424
+      run: |
+        archive="$RUNNER_TEMP/wlz.tar.gz"
+        directory="$RUNNER_TEMP/wlz"
+        curl --fail --silent --show-error --location --output "$archive" \
+          "https://github.com/pkgshed/wandelzeug/releases/download/v$VERSION/wlz-$VERSION-linux-amd64.tar.gz"
+        echo "$CHECKSUM  $archive" | sha256sum --check
+        mkdir "$directory"
+        tar --extract --gzip --file "$archive" --directory "$directory" wlz
+        echo "$directory" >> "$GITHUB_PATH"
