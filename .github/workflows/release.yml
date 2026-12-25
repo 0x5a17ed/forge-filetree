@@ -75,6 +75,6 @@ jobs:
           --firefox-sources-zip .output/*-sources.zip
           --firefox-amo-metadata-file store/firefox-metadata.json
         env:
-          FIREFOX_EXTENSION_ID: forge-filetree@dev.0x5a17ed
+          FIREFOX_EXTENSION_ID: forge-filetree@0x5a17ed.dev
           FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
           FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}

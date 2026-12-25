@@ -54,7 +54,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'forge-filetree@dev.0x5a17ed',
+              id: 'forge-filetree@0x5a17ed.dev',
               strict_min_version: '140.0',
               data_collection_permissions: { required: ['none'] },
             },
